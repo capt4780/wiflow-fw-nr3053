@@ -333,14 +333,11 @@ function portal_state() {
 		if (i.network == 'wiflow_guest') guest++; else lan++;
 	});
 	const net = c.get('network', 'wiflow_guest') == null ? 'missing' : (guest > 0 && lan == 0 ? 'guest' : (guest > 0 ? 'mixed' : 'lan'));
-	const st = readfile('/tmp/wiflow-state') ?? '';
-	const su = match(st, /(^|\n)safe_until=([0-9]+)/);
-	const safe = su && num(su[2], 0) > uptime();
+	const wptime = trim(readfile('/tmp/wiflow-state.d/wp_time_ok') ?? '') == '1';
 	const rev = num(core('portal_revision', '0'), 0);
 	let state = 'off';
 	const pend = num(core('plan_expires', '0'), 0);
-	if (core('plan_active', '1') == '0' || (pend > 0 && time() >= pend && (trim(readfile('/tmp/wiflow/st/time_ok') ?? '') == 'true' || !!match(st, /(^|\n)wp_time_ok=1/)))) state = 'plan';
-	else if (safe) state = 'safe';
+	if (core('plan_active', '1') == '0' || (pend > 0 && time() >= pend && (trim(readfile('/tmp/wiflow/st/time_ok') ?? '') == 'true' || wptime))) state = 'plan';
 	else if (access('/tmp/wiflow-portal-on')) state = 'on';
 	else if (core('portal_enabled', '0') == '1' && access('/www-wiflow-portal/runtime/active/portal.json')) state = 'off';
 	else if (core('portal_sync_status') == 'syncing') state = 'syncing';
@@ -374,8 +371,7 @@ export function status() {
 		system: {
 			boot_reason: st_get('boot_reason', 'power_or_manual'),
 			recovery: st_get('recovery', { stage: 0, offline_s: 0 }),
-			recovery_reboots: num(core('recovery_reboots', '0'), 0),
-			guest_max: num(core('guest_max', '0'), 0)
+			recovery_reboots: num(core('recovery_reboots', '0'), 0)
 		},
 		metrics: st.metrics ?? {},
 		clients: st.clients ?? { now: 0, today: 0, band2g: 0, band5g: 0 },

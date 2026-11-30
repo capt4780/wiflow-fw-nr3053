@@ -185,7 +185,7 @@ for s in sorted(os.listdir(F + "/etc/init.d")):
 ok("services: " + " ".join(sorted(os.listdir(F + "/etc/init.d"))))
 
 # --- Wiflow defaults and theme ---
-need = ["/etc/uci-defaults/98-wiflow-base", "/etc/init.d/wiflow-hnat-off", "/etc/rc.d/S21wiflow-hnat-off", "/etc/init.d/wiflow-captive", "/etc/rc.d/S22wiflow-captive",
+need = ["/etc/uci-defaults/98-wiflow-base", "/etc/init.d/wiflow-captive", "/etc/rc.d/S21wiflow-captive",
         "/usr/share/ucode/luci/template/themes/wiflow/header.ut",
         "/usr/share/ucode/luci/template/themes/wiflow/footer.ut",
         "/usr/share/ucode/luci/template/themes/wiflow/sysauth.ut",
@@ -244,14 +244,13 @@ checks = {
         sorted(json.load(open(F + "/usr/share/luci-app-mtwifi-cfg/luci-mod-status.json")))
         == [],
     "guest portal: scripts executable, valid shell, web pages, service starts the loops":
-        all(os.access(F + x, os.X_OK) for x in ["/usr/lib/wiflow/portal-client", "/usr/lib/wiflow/portal-firewall", "/usr/lib/wiflow/portal-sync",
+        all(os.access(F + x, os.X_OK) for x in ["/usr/lib/wiflow/portal-firewall", "/usr/lib/wiflow/portal-sync",
             "/usr/lib/wiflow/portal-session-loop", "/usr/lib/wiflow/portal-hb", "/usr/lib/wiflow/portal-boot",
             "/usr/libexec/wiflow/guests", "/www-wiflow-portal/cgi-bin/portal", "/www-wiflow-portal/cgi-bin/captive-api",
             "/etc/hotplug.d/iface/60-wiflow-portal"])
-        and all(subprocess.run(["sh", "-n", F + x]).returncode == 0 for x in ["/usr/lib/wiflow/common.sh", "/usr/lib/wiflow/portal-client",
-            "/usr/lib/wiflow/portal-firewall", "/usr/lib/wiflow/portal-sync", "/usr/lib/wiflow/portal-session-loop",
+        and all(subprocess.run(["sh", "-n", F + x]).returncode == 0 for x in ["/usr/lib/wiflow/common.sh", "/usr/lib/wiflow/portal-firewall", "/usr/lib/wiflow/portal-sync", "/usr/lib/wiflow/portal-session-loop",
             "/usr/lib/wiflow/portal-hb", "/usr/lib/wiflow/portal-boot", "/www-wiflow-portal/cgi-bin/portal", "/www-wiflow-portal/cgi-bin/captive-api"])
-        and all(os.path.isfile(F + "/www-wiflow-portal/" + x) for x in ["template-website.html", "template-image.html", "template-video.html",
+        and all(os.path.isfile(F + "/www-wiflow-portal/" + x) for x in ["template.html",
             "connected.html", "runtime/assets/fonts/inter-400.woff2", "runtime/assets/fonts/lexend.woff"])
         and not any(os.path.exists(F + "/www-wiflow-portal/runtime/assets/" + x) for x in ["bg-landscape.webp", "bg-portrait.webp"])
         # v1.1.9: a router start (uptime under 5 minutes) is logged and the guests confirm again; the agent retries the link after 2, 5, 10, then every 15 minutes
@@ -259,18 +258,18 @@ checks = {
         and "WS_STEPS = [ 120 / RS, 300 / RS, 600 / RS, 900 / RS ]" in open(F + "/usr/libexec/wiflow/agent").read()
         # v1.1.8: no hotline/email in the brand introduction; Confirm goes straight to the success page (no outside link)
         and all("hotline" not in open(F + "/www-wiflow-portal/" + x).read() and "mailto:" not in open(F + "/www-wiflow-portal/" + x).read()
-                and "openOutside" not in open(F + "/www-wiflow-portal/" + x).read() for x in ["template-image.html", "template-video.html", "template-website.html"])
+                and "openOutside" not in open(F + "/www-wiflow-portal/" + x).read() for x in ["template.html"])
         # v1.1.13: the terms page has a fixed header with a round X close button; only the body scrolls; no footer button, no Confirm
-        and all("data-dialog-confirm" not in re.search(r'<div class="cp-view cp-terms".*?(?=<!--@/ui-html-->)', open(F + "/www-wiflow-portal/" + x).read(), re.S).group(0)
-                and "cp-foot" not in re.search(r'<div class="cp-view cp-terms".*?(?=<!--@/ui-html-->)', open(F + "/www-wiflow-portal/" + x).read(), re.S).group(0)
+        and all("data-dialog-confirm" not in re.search(r'<div class="cp-view cp-terms".*?(?=</main>)', open(F + "/www-wiflow-portal/" + x).read(), re.S).group(0)
+                and "cp-foot" not in re.search(r'<div class="cp-view cp-terms".*?(?=</main>)', open(F + "/www-wiflow-portal/" + x).read(), re.S).group(0)
                 and 'class="cp-x" type="button" data-terms-close' in open(F + "/www-wiflow-portal/" + x).read()
                 and ".cp-terms>.scr{flex:1 1 auto" in open(F + "/www-wiflow-portal/" + x).read()
                 and "nudge(termsDialog" not in open(F + "/www-wiflow-portal/" + x).read()
-                and "Touch guard" in open(F + "/www-wiflow-portal/" + x).read() for x in ["template-image.html", "template-video.html", "template-website.html"])
+                and "Touch guard" in open(F + "/www-wiflow-portal/" + x).read() for x in ["template.html"])
         and "portal-mode-loop" not in open(F + "/etc/init.d/wiflow").read() and "portal-session-loop" in open(F + "/etc/init.d/wiflow").read(),
     "guest portal: no WiFi-driver access (no iwinfo/iwpriv/hostapd/wifi calls in the portal and agent)":
         not any(re.search(r"\b(iwinfo|iwpriv|iwconfig|hostapd|wifi (up|down|reload))\b", open(F + x).read())
-                for x in ["/usr/lib/wiflow/common.sh", "/usr/lib/wiflow/portal-client", "/usr/lib/wiflow/portal-firewall", "/usr/lib/wiflow/portal-sync",
+                for x in ["/usr/lib/wiflow/common.sh", "/usr/lib/wiflow/portal-firewall", "/usr/lib/wiflow/portal-sync",
                           "/usr/lib/wiflow/portal-session-loop", "/usr/lib/wiflow/portal-hb", "/usr/lib/wiflow/portal-boot",
                           "/usr/libexec/wiflow/guests", "/usr/share/ucode/wiflow/setup.uc"])
         # the agent restarts the WiFi (wifi reload) only in the uplink recovery (the 15-minute step and the source-WiFi-not-joined back-off), never polls the driver
@@ -322,7 +321,7 @@ checks = {
             and "aspect-ratio:16/9" in open(F + "/www-wiflow-portal/" + t).read()
             and "aspect-ratio:4/3" not in open(F + "/www-wiflow-portal/" + t).read()
             and "data-shop-intro" in open(F + "/www-wiflow-portal/" + t).read()
-            for t in ("template-image.html", "template-video.html", "template-website.html")
+            for t in ("template.html",)
         ),
     "5 GHz scans and uses channels 100-140 (country VN, A-band region 7)":
         json.load(open(F + "/usr/share/schema/mtwifi/dat-defs.json"))["COUNTRY_REGIONS"]["VN"] == [1, 7]

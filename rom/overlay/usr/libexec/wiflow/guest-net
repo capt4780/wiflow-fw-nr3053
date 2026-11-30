@@ -10,6 +10,9 @@ check(){
 	[ "$(uci -q get network.wiflow_guest.ipaddr)" = 10.10.10.1 ] &&
 	[ "$(uci -q get network.wiflow_guest_dev.name)" = br-wiflow ] &&
 	[ "$(uci -q get dhcp.wiflow_guest.interface)" = wiflow_guest ] &&
+	[ "$(uci -q get dhcp.wiflow_guest.start)" = 2 ] &&
+	[ "$(uci -q get dhcp.wiflow_guest.limit)" = 250 ] &&
+	[ "$(uci -q get dhcp.wiflow_guest.leasetime)" = 30m ] &&
 	[ "$(uci -q get firewall.wiflow_guest.name)" = wiflow_guest ] &&
 	[ "$(uci -q get firewall.wiflow_guest_portal.dest_port)" = 2080 ] &&
 	[ "$(uci -q get uhttpd.wiflow_portal.home)" = /www-wiflow-portal ]
@@ -39,9 +42,9 @@ commit network
 delete dhcp.wiflow_guest
 set dhcp.wiflow_guest='dhcp'
 set dhcp.wiflow_guest.interface='wiflow_guest'
-set dhcp.wiflow_guest.start='100'
-set dhcp.wiflow_guest.limit='150'
-set dhcp.wiflow_guest.leasetime='4h'
+set dhcp.wiflow_guest.start='2'
+set dhcp.wiflow_guest.limit='250'
+set dhcp.wiflow_guest.leasetime='30m'
 set dhcp.wiflow_guest.force='1'
 add_list dhcp.wiflow_guest.dhcp_option='6,10.10.10.1'
 add_list dhcp.wiflow_guest.dhcp_option='114,http://10.10.10.1:2080/cgi-bin/captive-api'

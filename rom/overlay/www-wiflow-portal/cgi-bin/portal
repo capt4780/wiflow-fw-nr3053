@@ -3,12 +3,14 @@ set -u
 . /usr/lib/wiflow/common.sh
 headers(){ printf 'Content-Type: %s\r\nCache-Control: no-store\r\nPragma: no-cache\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\n\r\n' "$1"; }
 json_error(){ headers 'application/json; charset=utf-8'; printf '{"ok":false,"error":"%s"}\n' "$(json_escape "$1")"; exit 0; }
+# v3.6: no session files. The token on the page is made from the guest's hardware address and the router's secret,
+# so a request is valid when the token matches the address the request comes from.
 validate_session(){
- sid="$1"; printf '%s' "$sid" | grep -Eq '^[0-9a-fA-F]{16,64}$' || return 1
+ sid="$1"; printf '%s' "$sid" | grep -Eq '^[0-9a-f]{24}$' || return 1
  ip="${REMOTE_ADDR:-}"; valid_guest_ip "$ip" || return 1
- f="$(client_find_file_by_session "$sid" 2>/dev/null || true)"; [ -n "$f" ] && [ -f "$f" ] || return 1
- IFS='|' read -r mac cid stored_sid session_ip connected authorized last absent < "$f" 2>/dev/null || return 1
- [ "$stored_sid" = "$sid" ] && [ "$session_ip" = "$ip" ] || return 1
+ mac="$(guest_mac_for_ip "$ip" 2>/dev/null)" || return 1
+ [ "$(guest_sid_for_mac "$mac")" = "$sid" ] || return 1
+ cid="$(client_id_for_mac "$mac")"
  return 0
 }
 # v1.0.12: a guest that is already authorized but whose request still reached
@@ -33,14 +35,6 @@ uplink_hint(){ set -- $(net_status_read); echo "$1"; }
 if [ "${REQUEST_METHOD:-GET}" = OPTIONS ]; then printf 'Status: 204 No Content\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: POST, GET, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type\r\nAccess-Control-Allow-Private-Network: true\r\nAccess-Control-Expose-Headers: X-Wiflow-Portal, X-Wiflow-Uplink\r\nAccess-Control-Max-Age: 600\r\nCache-Control: no-store\r\n\r\n'; exit 0; fi
 [ "${REQUEST_METHOD:-GET}" = POST ] && read_body || BODY=''
 action="$(param action 2>/dev/null || true)"
-# v3.1: the guest's form data is stored, remembered and sent to WordPress only after the grant.
-guest_commit(){
- _gf="/tmp/wiflow-guest-pending.$1"; [ -s "$_gf" ] || return 0
- guest_remember "$2" || true
- guest_enqueue "$(cat "$_gf")" || true
- rm -f "$_gf"
- : > "$HEARTBEAT_KICK" 2>/dev/null || true
-}
 case "$action" in
  authorize)
   # v1.0.15: the confirm only opens the Internet. Everything else was
@@ -55,17 +49,13 @@ case "$action" in
    timing_write authorize "$(date +%s) no_internet $(( $(ms_now) - t0 ))ms net=$nv age=${na}s"
    exit 0
   fi
-  /usr/lib/wiflow/portal-client authorize-session "$sid" "$cid" >/dev/null 2>&1; arc=$?
-  if [ "$arc" = 0 ]; then
+  if grant_verify && portal_nft_add "$ip" "$mac"; then
    authorized_204
-   ( guest_commit "$sid" "$cid" ) </dev/null >/dev/null 2>&1 &
+   ( event_enqueue authorized "$cid" "$sid" "$(date +%s)"; : > "$HEARTBEAT_KICK" ) </dev/null >/dev/null 2>&1 &
    timing_write authorize "$(date +%s) granted $(( $(ms_now) - t0 ))ms net=$nv age=${na}s"
-   ( event_enqueue content_interaction "$cid" "$sid" "$(date +%s)" ) </dev/null >/dev/null 2>&1 &
   else
-   # v1.0.26: 423 = outside opening hours, 429 = guest limit reached, 409 = other.
-   case "$arc" in 7) st='423 Locked';; 6) st='429 Too Many Requests';; 8) st='503 Service Unavailable';; *) st='409 Conflict';; esac
-   printf 'Status: %s\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Expose-Headers: X-Wiflow-Portal\r\nX-Wiflow-Portal: 1\r\nCache-Control: no-store\r\n\r\n' "$st"
-   timing_write authorize "$(date +%s) failed rc=$arc $(( $(ms_now) - t0 ))ms"
+   printf 'Status: 503 Service Unavailable\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Expose-Headers: X-Wiflow-Portal\r\nX-Wiflow-Portal: 1\r\nCache-Control: no-store\r\n\r\n'
+   timing_write authorize "$(date +%s) failed $(( $(ms_now) - t0 ))ms"
   fi
   exit 0;;
  done)
@@ -82,28 +72,22 @@ case "$action" in
   timing_write prepare "$(date +%s) $(( $(ms_now) - t0 ))ms net=$1"
   exit 0;;
  guest)
-  # v2.4: information typed in the popup form. Kept in RAM and sent to WordPress with the next heartbeat.
+  # v3.6: the extra offer. Name, birth date and phone are all required; the record waits in RAM until WordPress takes it.
   sid="$(param session_id 2>/dev/null || true)"; validate_session "$sid" || json_error 'invalid_session'
   clean(){ v="$(param "$1" 2>/dev/null || true)"; printf '%s' "$v" | tr -d '\000-\037"\\' | cut -c1-"$2"; }
-  gname="$(clean name 240)"; gphone="$(clean phone 20 | tr -cd '0-9+ .-')"; gyear="$(clean year 4 | tr -cd '0-9')"; gmail="$(clean email 120)"; ggen="$(clean gender 4)"
-  case "$ggen" in nam|nu|khac) :;; *) ggen='';; esac
-  [ -n "$gname$gphone$gyear$gmail$ggen" ] || json_error 'empty'
-  seen="/tmp/wiflow-guest-seen.$sid"
-  if [ ! -e "$seen" ]; then
-   : > "$seen"
-   printf '{"session_id":"%s","client_id":"%s","name":"%s","phone":"%s","year":"%s","email":"%s","gender":"%s","at":%s}' "$sid" "$(json_escape "$cid")" "$(json_escape "$gname")" "$gphone" "$gyear" "$(json_escape "$gmail")" "$ggen" "$(date +%s)" > "/tmp/wiflow-guest-pending.$sid"
-   # v3.1: what a guest typed is only kept once the Internet was really granted; until then it waits here.
-   if /usr/lib/wiflow/portal-client is-authorized "$sid" >/dev/null 2>&1; then guest_commit "$sid" "$cid"; fi
-  fi
+  gname="$(clean name 120)"; gphone="$(clean phone 12 | tr -cd '0-9')"; gbirth="$(clean birthday 10)"
+  [ -n "$gname" ] || json_error 'name'
+  printf '%s' "$gphone" | grep -Eq '^0[0-9]{9}$' || json_error 'phone'
+  printf '%s' "$gbirth" | grep -Eq '^(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/(19|20)[0-9]{2}$' || json_error 'birthday'
+  guest_enqueue "$(printf '{"name":"%s","phone":"%s","birthday":"%s","at":%s}' "$(json_escape "$gname")" "$gphone" "$gbirth" "$(date +%s)")" || json_error 'busy'
+  ( : > "$HEARTBEAT_KICK" ) </dev/null >/dev/null 2>&1 &
   headers 'application/json; charset=utf-8'; echo '{"ok":true}'; exit 0;;
  event)
   sid="$(param session_id 2>/dev/null || true)"; validate_session "$sid" || json_error 'invalid_session'
   ev="$(param event 2>/dev/null || true)"; item="$(param item 2>/dev/null || true)"
-  case "$ev" in portal_view|content_impression|content_interaction) :;; *) json_error 'invalid_event';; esac
-  # v1.0.26: per content item counters (banner/video file name) stay on the router
-  # as plain counts; other events go to the event queue as before.
-  if [ -n "$item" ]; then case "$ev" in content_impression) adstats_add v "$item" || true;; content_interaction) adstats_add c "$item" || true;; esac
-  else event_enqueue "$ev" "$cid" "$sid" "$(date +%s)" || true; fi
+  case "$ev" in content_impression|content_interaction) :;; *) json_error 'invalid_event';; esac
+  # Counts per content item (banner/video file name) stay on the router as plain numbers.
+  [ -n "$item" ] && case "$ev" in content_impression) adstats_add v "$item" || true;; content_interaction) adstats_add c "$item" || true;; esac
   headers 'application/json; charset=utf-8'; echo '{"ok":true}'; exit 0;;
 esac
 
@@ -117,15 +101,13 @@ qhost="$(printf '%s' "${HTTP_HOST:-}" | tr 'A-Z' 'a-z')"; qhost="${qhost%%:*}"
 case "$qhost" in ''|10.10.10.1) :;; *)
  case "${REQUEST_METHOD:-GET}" in GET|HEAD)
   qmac="$(guest_mac_for_ip "$ip" 2>/dev/null || true)"
-  if [ -n "$qmac" ] && ! sched_closed && portal_nft_pair_authorized "$ip" "$qmac"; then authorized_reply; fi
+  if [ -n "$qmac" ] && portal_nft_pair_authorized "$ip" "$qmac"; then authorized_reply; fi
   printf 'Status: 302 Found\r\nLocation: http://10.10.10.1:2080/cgi-bin/portal\r\nCache-Control: no-store\r\nPragma: no-cache\r\nX-Wiflow-Portal: 1\r\n\r\n'; exit 0;;
  esac;;
 esac
-session="$(/usr/lib/wiflow/portal-client ensure "$ip" 2>/dev/null || true)"; [ -n "$session" ] || { headers 'text/html; charset=utf-8'; echo '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="2"><p>Đang chuẩn bị kết nối WiFi…</p>'; exit 0; }
-cid="${session%%|*}"; sid="${session#*|}"
-if ! sched_closed && /usr/lib/wiflow/portal-client is-authorized "$sid" >/dev/null 2>&1; then authorized_reply; fi
-
-event_enqueue portal_view "$cid" "$sid" "$(date +%s)" || true
+ident="$(guest_identity "$ip" 2>/dev/null || true)"; [ -n "$ident" ] || { headers 'text/html; charset=utf-8'; echo '<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="2"><p>Đang chuẩn bị kết nối WiFi…</p>'; exit 0; }
+cid="${ident%%|*}"; sid="${ident#*|}"
+portal_nft_pair_authorized "$ip" "$(guest_mac_for_ip "$ip")" && authorized_reply
 cfg="$PORTAL_ACTIVE/portal.json"
 mode=""; [ -f "$cfg" ] && mode="$(jsonfilter -i "$cfg" -e '@.mode' 2>/dev/null || true)"
 case "$mode" in website|image|video) :;; *) mode='';; esac
@@ -139,18 +121,10 @@ if [ -z "$mode" ]; then
 HTML
  exit 0
 fi
-template="/www-wiflow-portal/template-$mode.html"; [ -f "$template" ] || { printf 'Status: 500 Internal Server Error\r\nCache-Control: no-store\r\n\r\n'; exit 0; }
+template=/www-wiflow-portal/template.html; [ -f "$template" ] || { printf 'Status: 500 Internal Server Error\r\nCache-Control: no-store\r\n\r\n'; exit 0; }
+# One template for the three modes: a line starting with "@@mode1,mode2 " is kept only for those modes.
+render(){ awk -v m="$mode" 'substr($0,1,2)=="@@"{i=index($0," ");n=split(substr($0,3,i-3),a,",");for(k=1;k<=n;k++)if(a[k]==m){print substr($0,i+1);break;next}next}{print}' "$template" | sed "s/__SESSION_ID__/$sid/g"; }
 # The page is ~55 KB of text: compressed when the phone accepts it (about 4x less over the air).
 gz=0; case "${HTTP_ACCEPT_ENCODING:-}" in *gzip*) command -v gzip >/dev/null 2>&1 && gz=1;; esac
-if [ "$gz" = 1 ]; then printf 'Content-Type: text/html; charset=utf-8\r\nContent-Encoding: gzip\r\nVary: Accept-Encoding\r\nCache-Control: no-store\r\nPragma: no-cache\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\n\r\n'; else headers 'text/html; charset=utf-8'; fi
-# v1.0.26: outside opening hours the page says so (hours shown, digits only).
-closed=0; sched_closed && closed=1
-hours=''; [ "$(uci -q get wiflow.core.sched_enabled 2>/dev/null)" = 1 ] && hours="$(uci -q get wiflow.core.sched_from 2>/dev/null)-$(uci -q get wiflow.core.sched_to 2>/dev/null)"
-hours="$(printf '%s' "$hours" | tr -cd '0-9:-')"
-# v2.4: a guest who filled the form before sees the banner popup instead of the form
-known=0; guest_known "$cid" && known=1
-if [ "$gz" = 1 ]; then
- sed -e "s/__SESSION_ID__/$sid/g" -e "s/__CLOSED__/$closed/g" -e "s/__HOURS__/$hours/g" -e "s/__KNOWN__/$known/g" "$template" | gzip -c -3
-else
- sed -e "s/__SESSION_ID__/$sid/g" -e "s/__CLOSED__/$closed/g" -e "s/__HOURS__/$hours/g" -e "s/__KNOWN__/$known/g" "$template"
-fi
+if [ "$gz" = 1 ]; then printf 'Content-Type: text/html; charset=utf-8\r\nContent-Encoding: gzip\r\nVary: Accept-Encoding\r\nCache-Control: no-store\r\nPragma: no-cache\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\n\r\n'; render | gzip -c -3
+else headers 'text/html; charset=utf-8'; render; fi

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Guest portal start-up (called by the wiflow service in the background):
-# waits for the guest network, restores guest sessions and turns the captive
+# waits for the guest network and turns the captive
 # rules on when a content snapshot is already on the router.
 set -u
 . /usr/lib/wiflow/common.sh
@@ -12,7 +12,7 @@ done
 tcp_listening 010A0A0A 0820 || /etc/init.d/uhttpd restart >/dev/null 2>&1 || true
 uci -q get wiflow.core >/dev/null 2>&1 || { uci set wiflow.core=core; uci commit wiflow; }
 portal_storage_gc
-# Guest sessions live in RAM: after a router start (power cut or reboot) every guest confirms again on the portal; a restart
-# of the wiflow service on a running router keeps them.
+# Guest access lives in the firewall (RAM): after a router start (power cut or reboot) every guest confirms again on the
+# portal; a restart of the wiflow service on a running router keeps them.
 [ "$(uptime_s)" -lt 300 ] && wlog system 'Router khởi động lại: khách cũ qua cổng chào từ đầu'
 portal_activate || wlog portal 'Không bật được tường lửa cổng chào'

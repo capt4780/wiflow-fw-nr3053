@@ -249,7 +249,7 @@ function health(online, extra) {
 		boot_reason: W.st_get('boot_reason', 'power_or_manual'), recovery_stage: W.st_get('recovery', {}).stage ?? 0,
 		recovery_reboots: W.num(W.core('recovery_reboots', '0'), 0)
 	};
-	// Guest portal numbers (authorized guests, safe mode, opening hours, portal state).
+	// Guest portal numbers (guests online, portal state).
 	for (let k, v in extra ?? {})
 		h[k] = v;
 	return h;
@@ -350,14 +350,6 @@ function run_command(cmd, online) {
 		result(id, action, 'running', 'Sending the diagnostics report');
 		const ok = diag_send(id, online);
 		result(id, action, ok ? 'success' : 'failed', ok ? 'The diagnostics report was sent' : 'The diagnostics report could not be sent');
-		break;
-	}
-	case 'guest_settings': {
-		// Session time, maximum guests and opening hours (set in WordPress).
-		writefile(`${W.RUN}/guest-settings.json`, sprintf('%J', cmd.payload ?? {}));
-		const ok = W.run(`/usr/lib/wiflow/portal-hb guest-settings ${W.RUN}/guest-settings.json`).code == 0;
-		result(id, action, ok ? 'success' : 'failed', ok ? 'Guest WiFi settings applied' : 'Guest WiFi settings are not valid');
-		W.kick_agent();
 		break;
 	}
 	case 'guest_ssid': {

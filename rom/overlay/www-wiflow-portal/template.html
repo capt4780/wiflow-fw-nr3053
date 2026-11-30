@@ -13,9 +13,29 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000;touch-
 html{height:calc(100% + 3px)}
 body{min-height:100vh;min-height:100dvh;font-family:"Inter";font-synthesis:none}
 .cp-stage button,.cp-stage a{ -webkit-tap-highlight-color:transparent; }
-.cp-stage{--type-line-title:1.3;--type-line-body:1.62;--type-line-control:1.2;--control-height:44px;--control-font-size:16px;--control-font-weight:600;--control-radius:999px;--control-pad-x:16px;--brand-primary:#424242;--brand-primary-hover:#343434;--brand-secondary:#6F6F6F;--brand-secondary-hover:#4E4E4E;--brand-on-primary:#FFFFFF;--dialog-bg:#F8F8F8;--dialog-text:#292929;--dialog-muted:#707070;--dialog-cancel-bg:#EAEAEA;--dialog-cancel-text:#424242;--dialog-shadow:rgba(0,0,0,.18);--dialog-backdrop:rgba(0,0,0,.42);--terms-backdrop:rgba(0,0,0,.54);--dialog-divider:rgba(0,0,0,.10);position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:#000;isolation:isolate}.cp-website-stage{position:absolute;inset:0;z-index:0;width:100%;height:100%;overflow:hidden;background:#000}/* Plain dark base behind the media and whenever no media is shown. */.cp-website-stage{background:#0b2a5b}
-.cp-website-frame{display:block;width:100%;height:100%;border:0;background:transparent;opacity:0;visibility:hidden;transition:opacity .28s ease;will-change:opacity}
-.cp-website-frame.is-ready{opacity:1;visibility:visible}/*@ui-css*/
+@@image,video .cp-stage{--type-line-title:1.3;--type-line-body:1.62;--type-line-control:1.2;--control-height:44px;--control-font-size:16px;--control-font-weight:600;--control-radius:999px;--control-pad-x:16px;--brand-primary:#424242;--brand-primary-hover:#343434;--brand-secondary:#6F6F6F;--brand-secondary-hover:#4E4E4E;--brand-on-primary:#FFFFFF;--dialog-bg:#F8F8F8;--dialog-text:#292929;--dialog-muted:#707070;--dialog-cancel-bg:#EAEAEA;--dialog-cancel-text:#424242;--dialog-shadow:rgba(0,0,0,.18);--dialog-backdrop:rgba(0,0,0,.42);--terms-backdrop:rgba(0,0,0,.54);--dialog-divider:rgba(0,0,0,.10);position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:#000;isolation:isolate}
+@@image .cp-media-stage,.cp-image-stage{position:absolute;inset:0;z-index:0;width:100%;height:100%;overflow:hidden;background:#000}/* Plain dark base behind the media and whenever no media is shown. */.cp-media-stage,.cp-image-stage{background:#0b2a5b}
+@@image .cp-website-frame{display:block;width:100%;height:100%;border:0;background:#fff}.cp-image{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center center;pointer-events:none}.cp-image{opacity:1}
+@@video .cp-media-stage,.cp-video-stage{position:absolute;inset:0;z-index:0;width:100%;height:100%;overflow:hidden;background:#000}/* Plain dark base behind the media and whenever no media is shown. */.cp-media-stage,.cp-video-stage{background:#0b2a5b}
+@@video .cp-website-frame{display:block;width:100%;height:100%;border:0;background:#fff}
+@@video .cp-video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center center;pointer-events:none}.cp-video{opacity:0}
+@@video .cp-video{opacity:0;transition:opacity .4s cubic-bezier(.22,.61,.36,1);will-change:opacity;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+@@video .cp-video.is-visual-reset{transition:none!important;opacity:0!important}
+@@video .cp-video.is-active{opacity:1}
+@@video .cp-audio-toggle{--audio-edge:max(clamp(14px,3vmin,32px),env(safe-area-inset-top,0px),env(safe-area-inset-right,0px));appearance:none;-webkit-appearance:none;position:fixed;top:var(--audio-edge);right:var(--audio-edge);z-index:7;isolation:isolate;overflow:hidden;width:var(--control-height);height:var(--control-height);padding:0;border:0;border-radius:var(--control-radius);background:rgba(255,255,255,.20);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.12);backdrop-filter:blur(14px) saturate(1.15);-webkit-backdrop-filter:blur(14px) saturate(1.15);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s ease,background-color .16s ease,box-shadow .16s ease}
+@@video .cp-audio-toggle::before{content:"";position:absolute;z-index:0;top:-105%;bottom:-105%;left:-62%;width:82%;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.008) 10%,rgba(255,255,255,.025) 22%,rgba(255,255,255,.065) 32%,rgba(255,255,255,.14) 40%,rgba(255,255,255,.24) 46%,rgba(255,255,255,.34) 50%,rgba(255,255,255,.24) 54%,rgba(255,255,255,.14) 60%,rgba(255,255,255,.065) 68%,rgba(255,255,255,.025) 78%,rgba(255,255,255,.008) 90%,rgba(255,255,255,0) 100%);filter:blur(17px);transform:translateX(-285%) skewX(-12deg);animation:cp-cta-light-sweep 2.85s cubic-bezier(.45,0,.55,1) infinite;will-change:transform}
+@@video .cp-audio-toggle>*{position:relative;z-index:1}
+@@video .cp-audio-toggle:hover{background:rgba(255,255,255,.30);box-shadow:0 10px 28px rgba(0,0,0,.16)}
+@@video .cp-audio-toggle:active{transform:scale(.985);background:rgba(255,255,255,.34)}
+@@video .cp-audio-toggle:focus,.cp-audio-toggle:focus-visible{outline:none;outline-offset:0}
+@@video .cp-audio-icon{display:grid;place-items:center;width:24px;height:24px;line-height:0}
+@@video .cp-audio-icon svg{display:block;width:22px;height:22px}
+@@video .cp-audio-icon--on{display:none}
+@@video .cp-audio-toggle[data-audio-state="on"] .cp-audio-icon--on{display:grid}
+@@video .cp-audio-toggle[data-audio-state="on"] .cp-audio-icon--off{display:none}
+@@website .cp-stage{--type-line-title:1.3;--type-line-body:1.62;--type-line-control:1.2;--control-height:44px;--control-font-size:16px;--control-font-weight:600;--control-radius:999px;--control-pad-x:16px;--brand-primary:#424242;--brand-primary-hover:#343434;--brand-secondary:#6F6F6F;--brand-secondary-hover:#4E4E4E;--brand-on-primary:#FFFFFF;--dialog-bg:#F8F8F8;--dialog-text:#292929;--dialog-muted:#707070;--dialog-cancel-bg:#EAEAEA;--dialog-cancel-text:#424242;--dialog-shadow:rgba(0,0,0,.18);--dialog-backdrop:rgba(0,0,0,.42);--terms-backdrop:rgba(0,0,0,.54);--dialog-divider:rgba(0,0,0,.10);position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:#000;isolation:isolate}.cp-website-stage{position:absolute;inset:0;z-index:0;width:100%;height:100%;overflow:hidden;background:#000}/* Plain dark base behind the media and whenever no media is shown. */.cp-website-stage{background:#0b2a5b}
+@@website .cp-website-frame{display:block;width:100%;height:100%;border:0;background:transparent;opacity:0;visibility:hidden;transition:opacity .28s ease;will-change:opacity}
+@@website .cp-website-frame.is-ready{opacity:1;visibility:visible}
 /* Wiflow OS guest page UI (portal mockup v15): a white pill bar docked at the bottom
    (logo, name with tick, slogan, round arrow); open, a floating card (phone) or a centred
    dialog (tablet, computer) with the shop line (logo, name, slogan), one banner (4:3, view only) and two equal buttons, Hủy and
@@ -82,13 +102,10 @@ body{min-height:100vh;min-height:100dvh;font-family:"Inter";font-synthesis:none}
 .cp-intro{margin:0;font-size:14px;line-height:1.5;color:var(--ink-3);text-align:left;overflow-wrap:anywhere}
 .cp-form{display:grid;gap:10px;margin:0}
 .cp-form[hidden]{display:none}
-.cp-ft{margin:0;font-size:17px;line-height:23px;font-weight:600;color:var(--ink)}
-.cp-fb{margin:-4px 0 2px;font-size:13.5px;line-height:19px;color:var(--ink-3);overflow-wrap:anywhere}
-.cp-formmode .cp-hero{display:none!important}
 .cp-fld{display:grid;gap:4px;font-size:12.5px;line-height:17px;color:var(--ink-2)}
-.cp-fld input,.cp-fld select{appearance:none;-webkit-appearance:none;width:100%;box-sizing:border-box;height:44px;border:1px solid var(--line);border-radius:999px;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:#fff;outline:0;box-shadow:none}
-.cp-fld input:focus,.cp-fld select:focus{outline:0;box-shadow:none;border-color:var(--acc)}
-.cp-fld.bad input,.cp-fld.bad select{border-color:#E5484D}
+.cp-fld input{appearance:none;-webkit-appearance:none;width:100%;box-sizing:border-box;height:44px;border:1px solid var(--line);border-radius:999px;padding:0 16px;font:inherit;font-size:16px;color:var(--ink);background:#fff;outline:0;box-shadow:none}
+.cp-fld input:focus{outline:0;box-shadow:none;border-color:var(--acc)}
+.cp-fld.bad input{border-color:#E5484D}
 .cp-fld .em{display:none;color:#E5484D;font-size:12px}
 .cp-fld.bad .em{display:block}
 .cp-fine{margin:0;font-size:12.5px;line-height:17px;color:var(--ink-2);text-align:center}
@@ -137,46 +154,87 @@ body{min-height:100vh;min-height:100dvh;font-family:"Inter";font-synthesis:none}
  .cp-head{grid-column:2;grid-row:1;margin:0 0 12px}
  .cp-hero{grid-column:1;grid-row:1/3;align-self:center;margin:0;height:auto;width:min(46vw,380px);max-width:none}
  .cp-cta{grid-column:2;grid-row:2;align-self:end;margin-top:0;gap:10px}
- .cp-no-hero .cp-head,.cp-no-hero .cp-cta{grid-column:1/3}
+ .cp-no-hero .cp-head,.cp-no-hero .cp-cta,.cp-done .cp-head,.cp-done .cp-cta{grid-column:1/3}
+ .cp-offer{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:20px;padding:14px var(--pad)}
+ .cp-done{display:grid;grid-template-columns:auto minmax(0,1fr);padding:14px var(--pad)}
  .cp-go,.cp-no{height:44px;font-size:16px;gap:6px;padding:0 12px}
  .cp-go svg,.cp-no svg{width:18px;height:18px}
  .cp-runtime-error{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 }
 @media (prefers-reduced-motion:reduce){.cp-panel{animation:none}.cp-veil{transition:none}.cp-go,.cp-no{transition:none}}
 html,body{overscroll-behavior:none}
-/*@/ui-css*/
-/* Website mode: the bar is a white strip across the bottom edge and the website ends right
-   above it (--wbar = the bar's height, set by the page), so nothing of the website is ever
-   hidden behind it. */
-.cp-stage[data-portal-mode="website"] .cp-website-stage{height:auto;bottom:var(--wbar,84px)}
-.cp-stage[data-portal-mode="website"] .cp-bar{width:100%;max-width:none;margin:0;gap:12px;padding:12px 16px max(16px,calc(env(safe-area-inset-bottom) + 8px));border-radius:0;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(27,32,54,.08)}
-.cp-stage[data-portal-mode="website"] .cp-bar .cp-logo{width:44px;height:44px}
-.cp-stage[data-portal-mode="website"] .cp-bar-t b{font-size:15px;line-height:20px}
-.cp-stage[data-portal-mode="website"] .cp-bar-t small{font-size:12.5px;line-height:17px}
-.cp-stage[data-portal-mode="website"] .cp-runtime-error{bottom:calc(var(--wbar,84px) + 12px)}
-@media (min-width:640px){
- .cp-stage[data-portal-mode="website"] .cp-bar{gap:14px;padding:14px max(28px,calc((100% - 1200px) / 2 + 24px)) max(14px,env(safe-area-inset-bottom))}
- .cp-stage[data-portal-mode="website"] .cp-bar .cp-logo{width:52px;height:52px}
- .cp-stage[data-portal-mode="website"] .cp-bar-t b{font-size:17px;line-height:23px}
- .cp-stage[data-portal-mode="website"] .cp-bar-t small{font-size:13.5px;line-height:19px}
- .cp-stage[data-portal-mode="website"] .cp-bar-go{width:56px;height:56px}
-}
-@media (orientation:landscape) and (max-height:520px){
- .cp-stage[data-portal-mode="website"] .cp-bar{padding-top:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
- .cp-stage[data-portal-mode="website"] .cp-bar .cp-logo{width:40px;height:40px}
- .cp-stage[data-portal-mode="website"] .cp-bar-go{width:46px;height:46px}
-}
+.cp-offer,.cp-done{padding:var(--pad) var(--pad) 20px}
+.cp-view[hidden]{display:none}
+.cp-more{appearance:none;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;margin:0;padding:0 16px;border:0;border-radius:999px;background:var(--acc-soft);color:var(--acc-text);font-family:inherit;font-weight:600;font-size:16px;line-height:1;white-space:nowrap;cursor:pointer}
+.cp-more[hidden]{display:none}
+.cp-more svg{width:20px;height:20px}
+.cp-more:active{transform:scale(.985)}
+.cp-okp{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:12px 4px 0}
+.cp-okc{width:64px;height:64px;border-radius:50%;background:#1baf7a;display:grid;place-items:center;box-shadow:0 8px 18px rgba(27,175,122,.3)}
+.cp-okc svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.cp-okp h3{margin:0;font-size:20px;line-height:1.3;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+.cp-okp p{margin:0;font-size:14px;line-height:1.5;color:var(--ink-3)}
+.cp-code{width:100%;display:grid;place-items:center;padding:18px 12px;border:2px dashed var(--acc);border-radius:20px;background:var(--acc-soft);color:var(--acc-text)}
+.cp-code span{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:28px;line-height:1.2;letter-spacing:.12em;user-select:all;-webkit-user-select:all}
 
+@@website /* Website mode: the bar is a white strip across the bottom edge and the website ends right
+@@website    above it (--wbar = the bar's height, set by the page), so nothing of the website is ever
+@@website    hidden behind it. */
+@@website .cp-stage[data-portal-mode="website"] .cp-website-stage{height:auto;bottom:var(--wbar,84px)}
+@@website .cp-stage[data-portal-mode="website"] .cp-bar{width:100%;max-width:none;margin:0;gap:12px;padding:12px 16px max(16px,calc(env(safe-area-inset-bottom) + 8px));border-radius:0;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(27,32,54,.08)}
+@@website .cp-stage[data-portal-mode="website"] .cp-bar .cp-logo{width:44px;height:44px}
+@@website .cp-stage[data-portal-mode="website"] .cp-bar-t b{font-size:15px;line-height:20px}
+@@website .cp-stage[data-portal-mode="website"] .cp-bar-t small{font-size:12.5px;line-height:17px}
+@@website .cp-stage[data-portal-mode="website"] .cp-runtime-error{bottom:calc(var(--wbar,84px) + 12px)}
+@@website @media (min-width:640px){
+@@website  .cp-stage[data-portal-mode="website"] .cp-bar{gap:14px;padding:14px max(28px,calc((100% - 1200px) / 2 + 24px)) max(14px,env(safe-area-inset-bottom))}
+@@website  .cp-stage[data-portal-mode="website"] .cp-bar .cp-logo{width:52px;height:52px}
+@@website  .cp-stage[data-portal-mode="website"] .cp-bar-t b{font-size:17px;line-height:23px}
+@@website  .cp-stage[data-portal-mode="website"] .cp-bar-t small{font-size:13.5px;line-height:19px}
+@@website  .cp-stage[data-portal-mode="website"] .cp-bar-go{width:56px;height:56px}
+@@website }
+@@website @media (orientation:landscape) and (max-height:520px){
+@@website  .cp-stage[data-portal-mode="website"] .cp-bar{padding-top:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+@@website  .cp-stage[data-portal-mode="website"] .cp-bar .cp-logo{width:40px;height:40px}
+@@website  .cp-stage[data-portal-mode="website"] .cp-bar-go{width:46px;height:46px}
+@@website }
+@@website 
 </style>
 </head>
 <body>
-<main class="cp-stage" data-captive-template="captive-portal" data-portal-mode="website" data-preview="0" data-local-session-id="__SESSION_ID__" data-closed="__CLOSED__" data-hours="__HOURS__" data-known="__KNOWN__" data-local-authorize-url="http://10.10.10.1:2080/cgi-bin/portal" data-analytics-url="" data-analytics-token="">
-    <div class="cp-website-stage">
-        <iframe class="cp-website-frame" src="about:blank" title="Website" loading="eager" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe>
+@@image <main class="cp-stage" data-captive-template="captive-portal" data-portal-mode="image" data-preview="0" data-local-session-id="__SESSION_ID__" data-local-authorize-url="http://10.10.10.1:2080/cgi-bin/portal" data-analytics-url="" data-analytics-token="">
+@@video <main class="cp-stage" data-captive-template="captive-portal" data-portal-mode="video" data-preview="0" data-local-session-id="__SESSION_ID__" data-local-authorize-url="http://10.10.10.1:2080/cgi-bin/portal" data-analytics-url="" data-analytics-token="">
+@@image,video     <div class="cp-media-stage" aria-hidden="true">
+@@image         <div class="cp-image-stage" data-image-stage>
+@@image       <img class="cp-image is-active" data-bg-image alt="" decoding="async" draggable="false">
+@@video         <div class="cp-video-stage" data-video-stage>
+@@video       <video class="cp-video" data-bg-video playsinline webkit-playsinline preload="auto" disablepictureinpicture></video>
+@@image,video     </div>
+@@website <main class="cp-stage" data-captive-template="captive-portal" data-portal-mode="website" data-preview="0" data-local-session-id="__SESSION_ID__" data-local-authorize-url="http://10.10.10.1:2080/cgi-bin/portal" data-analytics-url="" data-analytics-token="">
+@@website     <div class="cp-website-stage">
+@@website         <iframe class="cp-website-frame" src="about:blank" title="Website" loading="eager" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe>
       </div>
+@@image   <script type="application/json" data-media-config>{"mode":"image","videos":{"landscape":["/runtime/active/media/video_landscape.mp4"],"portrait":["/runtime/active/media/video_portrait.mp4"]},"images":{"landscape":["/runtime/active/media/image_landscape.webp"],"portrait":["/runtime/active/media/image_portrait.webp"]}}</script>
+@@video   <script type="application/json" data-media-config>{"mode":"video","videos":{"landscape":["/runtime/active/media/video_landscape.mp4"],"portrait":["/runtime/active/media/video_portrait.mp4"]},"images":{"landscape":["/runtime/active/media/image_landscape.webp"],"portrait":["/runtime/active/media/image_portrait.webp"]}}</script>
   
+@@video     <button class="cp-audio-toggle" type="button" data-action="toggle-audio" data-audio-state="muted" aria-label="Bật âm thanh" aria-pressed="false">
+@@video     <span class="cp-audio-icon cp-audio-icon--off" aria-hidden="true">
+@@video       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+@@video         <path d="M11 5 6 9H3v6h3l5 4z"/>
+@@video         <path d="m17 9 4 4"/>
+@@video         <path d="m21 9-4 4"/>
+@@video       </svg>
+@@video     </span>
+@@video     <span class="cp-audio-icon cp-audio-icon--on" aria-hidden="true">
+@@video       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+@@video         <path d="M11 5 6 9H3v6h3l5 4z"/>
+@@video         <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+@@video         <path d="M18.5 5.5a9 9 0 0 1 0 13"/>
+@@video       </svg>
+@@video     </span>
+@@video   </button>
   
-<!--@ui-html-->
+
   <div class="cp-veil" data-dialog-cancel aria-hidden="true"></div>
   <section class="cp-sheet" aria-label="Kết nối WiFi">
     <button class="cp-bar" type="button" data-action="internet-access" aria-label="Kết nối Internet" aria-expanded="false">
@@ -194,12 +252,47 @@ html,body{overscroll-behavior:none}
           <div class="cp-hero-track" data-dialog-track></div>
         </div>
         <div class="cp-cta">
-          <form class="cp-form" data-guest-form hidden novalidate autocomplete="off"></form>
           <p class="cp-intro" data-shop-intro hidden></p>
+          <button class="cp-more" type="button" data-offer-open hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M5 12v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8"/><path d="M7.5 8a2.5 2.5 0 1 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 1 1 0 5"/></svg><span data-offer-label>Nhận thêm ưu đãi</span></button>
           <div class="cp-two">
             <button class="cp-no" type="button" data-dialog-cancel><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Hủy</span></button>
             <button class="cp-go" type="button" data-dialog-confirm><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Xác nhận</span></button>
           </div>
+          <p class="cp-fine">Khi xác nhận, bạn đồng ý với <button type="button" data-terms-open>điều khoản sử dụng</button>.</p>
+        </div>
+      </div>
+      <div class="cp-view cp-offer" data-view-offer hidden>
+        <div class="cp-head">
+          <span class="cp-logo" data-shop-logo aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5.5 12.5V20h13v-7.5"/><path d="M10 20v-4.5h4V20"/></svg></span>
+          <span class="cp-head-t"><b><span data-shop-name>WiFi miễn phí</span><svg class="cp-vf" data-shop-verified viewBox="0 0 24 24" role="img" aria-label="Đã xác minh"><circle cx="12" cy="12" r="11" fill="#0054F0"/><path d="M7 12.4l3.4 3.4L17 8.8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></b><small data-shop-slogan></small></span>
+        </div>
+        <div class="cp-hero" data-offer-hero hidden><div class="cp-hero-track"><div class="cp-hero-slide"><img data-offer-image alt="" decoding="async" draggable="false"></div></div></div>
+        <div class="cp-cta">
+          <form class="cp-form" data-guest-form novalidate autocomplete="off">
+            <label class="cp-fld" data-k="name"><span>Tên</span><input type="text" name="name" maxlength="60" autocomplete="off"><span class="em"></span></label>
+            <label class="cp-fld" data-k="birthday"><span>Ngày sinh</span><input type="tel" name="birthday" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="dd/mm/yyyy"><span class="em"></span></label>
+            <label class="cp-fld" data-k="phone"><span>Số điện thoại</span><input type="tel" name="phone" inputmode="numeric" maxlength="15" autocomplete="off"><span class="em"></span></label>
+          </form>
+          <div class="cp-two">
+            <button class="cp-no" type="button" data-offer-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Quay lại</span></button>
+            <button class="cp-go" type="button" data-offer-submit><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Nhận ưu đãi</span></button>
+          </div>
+          <p class="cp-fine">Khi gửi, bạn đồng ý với <button type="button" data-terms-open>điều khoản sử dụng</button>.</p>
+        </div>
+      </div>
+      <div class="cp-view cp-done" data-view-done hidden>
+        <div class="cp-head">
+          <span class="cp-logo" data-shop-logo aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5.5 12.5V20h13v-7.5"/><path d="M10 20v-4.5h4V20"/></svg></span>
+          <span class="cp-head-t"><b><span data-shop-name>WiFi miễn phí</span><svg class="cp-vf" data-shop-verified viewBox="0 0 24 24" role="img" aria-label="Đã xác minh"><circle cx="12" cy="12" r="11" fill="#0054F0"/><path d="M7 12.4l3.4 3.4L17 8.8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></b><small data-shop-slogan></small></span>
+        </div>
+        <div class="cp-cta">
+          <div class="cp-okp" role="status">
+            <span class="cp-okc" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <h3>Nhận ưu đãi thành công</h3>
+            <p>Mã ưu đãi của bạn là</p>
+            <div class="cp-code"><span data-offer-code></span></div>
+          </div>
+          <button class="cp-go" type="button" data-dialog-confirm><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Xác nhận</span></button>
           <p class="cp-fine">Khi xác nhận, bạn đồng ý với <button type="button" data-terms-open>điều khoản sử dụng</button>.</p>
         </div>
       </div>
@@ -225,7 +318,7 @@ html,body{overscroll-behavior:none}
     </div>
   </section>
   <p class="cp-runtime-error" data-runtime-error role="alert" hidden></p>
-<!--@/ui-html-->
+
 </main>
 <script>
 (async()=>{
@@ -244,7 +337,7 @@ html,body{overscroll-behavior:none}
   const earlyCta=stage.querySelector('[data-action="internet-access"]');
   const onEarlyTap=()=>{earlyTap=true;};
   if(earlyCta)earlyCta.addEventListener('click',onEarlyTap);
-  /*@ui-head*/
+
   let localConfig={};
   /* v1.0.19: the WP preview passes its draft inline; the router serves the
      active revision from /runtime/active/portal.json. */
@@ -266,7 +359,7 @@ html,body{overscroll-behavior:none}
     localWebsite.addEventListener('load',()=>localWebsite.classList.add('is-ready'),{once:true});
     localWebsite.src=String(localConfig.website_url);
   }
-  /*@/ui-head*/
+  
 
   const preventZoomGesture=event=>event.preventDefault();
   ['gesturestart','gesturechange','gestureend'].forEach(type=>document.addEventListener(type,preventZoomGesture,{passive:false}));
@@ -362,7 +455,7 @@ html,body{overscroll-behavior:none}
     if(analyticsOnce.has('media-item'))return;const el=document.querySelector('[data-bg-video]')||document.querySelector('[data-bg-image]');
     const src=el?String(el.currentSrc||el.getAttribute('src')||''):'';const mm=/([A-Za-z0-9._-]{1,48})$/.exec(src.split('?')[0]);
     if(mm&&portalMode!=='website'){analyticsOnce.add('media-item');track('content_impression','item',mm[1]);}};
-  trackOnce('portal-view','portal_view',portalMode);
+  
   const localMedia=localConfig&&typeof localConfig.media==='object'?localConfig.media:{};
   let mediaConfig={mode:portalMode,videos:{landscape:[],portrait:[]},images:{landscape:[],portrait:[]}};
   if(localMedia.video_landscape)mediaConfig.videos.landscape=[String(localMedia.video_landscape)];
@@ -473,19 +566,26 @@ html,body{overscroll-behavior:none}
     videoStartTimer=window.setTimeout(()=>{
       videoStartTimer=0;
       if(generation!==mediaGeneration||document.hidden)return;
-      videoPhase='playing';
-      playVideo(bgVideo).then(trackImpression).catch(()=>reportVideoFailure('Không thể tự động phát video. Vui lòng tải lại Captive Portal.'));
+@@image,website       videoPhase='playing';
+@@image,website       playVideo(bgVideo).then(trackImpression).catch(()=>reportVideoFailure('Không thể tự động phát video. Vui lòng tải lại Captive Portal.'));
+@@video       playVideo(bgVideo).then(()=>{
+@@video         if(generation!==mediaGeneration)return;
+@@video         videoPhase='playing';
+@@video         window.requestAnimationFrame(()=>bgVideo.classList.add('is-active'));
+@@video         trackImpression();
+@@video       }).catch(()=>reportVideoFailure('Không thể tự động phát video. Vui lòng tải lại Captive Portal.'));
     },Math.max(0,delay));
   };
   const beginVideoIntro=(generation)=>{
     if(!bgVideo||generation!==mediaGeneration)return;
     resetVideoVisualState();
     videoPhase='waiting-start';
-    window.requestAnimationFrame(()=>{
-      if(generation!==mediaGeneration||document.hidden)return;
-      bgVideo.classList.add('is-active');
-      scheduleVideoPlayback(VIDEO_INITIAL_DELAY_MS,generation);
-    });
+@@image,website     window.requestAnimationFrame(()=>{
+@@image,website       if(generation!==mediaGeneration||document.hidden)return;
+@@image,website       bgVideo.classList.add('is-active');
+@@image,website       scheduleVideoPlayback(VIDEO_INITIAL_DELAY_MS,generation);
+@@image,website     });
+@@video     scheduleVideoPlayback(VIDEO_INITIAL_DELAY_MS,generation);
   };
   const beginVideoEndTransition=(generation)=>{
     if(generation!==mediaGeneration)return;
@@ -518,7 +618,8 @@ html,body{overscroll-behavior:none}
       videoPhase='waiting-start';
       if(document.hidden)return;
       if(initialDelay)beginVideoIntro(generation);
-      else{bgVideo.classList.add('is-active');scheduleVideoPlayback(0,generation);}
+@@image,website       else{bgVideo.classList.add('is-active');scheduleVideoPlayback(0,generation);}
+@@video       else{scheduleVideoPlayback(0,generation);}
     }).catch(error=>{
       if(error&&error.message==='stale-video')return;
       reportVideoFailure('Không thể tải video Captive Portal. Vui lòng tải lại trang.');
@@ -561,7 +662,7 @@ html,body{overscroll-behavior:none}
   if(typeof portraitMedia.addEventListener==='function'){portraitMedia.addEventListener('change',onOrientationChange);}else if(typeof portraitMedia.addListener==='function'){portraitMedia.addListener(onOrientationChange);}
   const websiteFrame=stage.querySelector('.cp-website-frame');
   if(portalMode==='website'&&websiteFrame)websiteFrame.addEventListener('load',trackImpression,{once:true});
-  /*@ui-tail*/
+
   const access=stage.querySelector('[data-action="internet-access"]');
   const dialog=stage.querySelector('[data-access-dialog]');
   const confirms=[...stage.querySelectorAll('[data-dialog-confirm]')];
@@ -569,8 +670,16 @@ html,body{overscroll-behavior:none}
   const cancels=[...stage.querySelectorAll('[data-dialog-cancel]')];
   const runtimeError=stage.querySelector('[data-runtime-error]');
   const guestForm=stage.querySelector('[data-guest-form]');
-  let guestSpec=null;
-  const termsOpen=stage.querySelector('[data-terms-open]');
+  const offerOpenBtn=stage.querySelector('[data-offer-open]');
+  const offerView=stage.querySelector('[data-view-offer]');
+  const doneView=stage.querySelector('[data-view-done]');
+  const offerBack=stage.querySelector('[data-offer-back]');
+  const offerSubmit=stage.querySelector('[data-offer-submit]');
+  const offerHero=stage.querySelector('[data-offer-hero]');
+  const offerImage=stage.querySelector('[data-offer-image]');
+  const offerCode=stage.querySelector('[data-offer-code]');
+  const termsOpens=[...stage.querySelectorAll('[data-terms-open]')];
+  const termsOpen=termsOpens[0];
   const termsDialog=stage.querySelector('[data-terms-dialog]');
   const termsCloses=[...stage.querySelectorAll('[data-terms-close]')];
   const termsBody=stage.querySelector('[data-terms-body]');
@@ -618,28 +727,16 @@ html,body{overscroll-behavior:none}
     const b0=Array.isArray(shop.banners)&&shop.banners[0]&&typeof shop.banners[0]==='object'?shop.banners[0]:null;
     const intro=Array.from(clip(b0&&b0.detail,600)).slice(0,150).join('');
     all('[data-shop-intro]').forEach(n=>{n.textContent=intro;if(intro)n.removeAttribute('hidden');else n.setAttribute('hidden','');});
-    /* v2.4: the popup can be an information form (title, text, and the fields the shop switched on; every field is required).
-       A guest who filled it before (the router remembers a hashed device id) gets the banner popup instead. Text only, built with DOM calls. */
-    guestSpec=null;
-    const GL={name:'Tên',phone:'Số điện thoại',year:'Năm sinh',email:'Email',gender:'Giới tính'};
-    const fm=shop.form&&typeof shop.form==='object'&&shop.form.enabled===true?shop.form:null;
-    const spec=fm&&Array.isArray(fm.fields)?fm.fields.filter((k,i,a)=>typeof k==='string'&&GL[k]&&a.indexOf(k)===i).slice(0,5).map(k=>({k})):[];
-    const known=stage.dataset.known==='1';
-    if(guestForm&&spec.length&&(!known||preview)){
-      guestSpec=spec;guestForm.textContent='';
-      const ft=clip(fm.title,40),fb=Array.from(clip(fm.body,300)).slice(0,100).join('');
-      if(ft)guestForm.appendChild(make('h3','cp-ft',ft));
-      if(fb)guestForm.appendChild(make('p','cp-fb',fb));
-      spec.forEach(f=>{
-        const lab=make('label','cp-fld');lab.dataset.k=f.k;lab.appendChild(make('span','',GL[f.k]));
-        let inp;
-        if(f.k==='gender'){inp=make('select');[['','Chọn'],['nam','Nam'],['nu','Nữ'],['khac','Khác']].forEach(o=>{const op=make('option','',o[1]);op.value=o[0];inp.appendChild(op);});}
-        else{inp=make('input');inp.type=f.k==='email'?'email':(f.k==='phone'||f.k==='year')?'tel':'text';inp.maxLength=f.k==='name'?60:f.k==='phone'?15:f.k==='year'?4:120;inp.autocomplete='off';if(f.k==='phone'||f.k==='year')inp.inputMode='numeric';}
-        inp.name=f.k;lab.appendChild(inp);lab.appendChild(make('span','em',''));guestForm.appendChild(lab);
-      });
-      guestForm.removeAttribute('hidden');
-      dialog.classList.add('cp-formmode','cp-no-hero');
-      all('[data-shop-intro]').forEach(n=>n.setAttribute('hidden',''));
+    /* v3.6: the extra offer. The button text and the voucher image come from the shop file; the form itself is fixed
+       (name, birth date, phone). Text is only set through textContent, the image only from a file of the active revision. */
+    const of=shop.offer&&typeof shop.offer==='object'?shop.offer:null;
+    if(offerOpenBtn){
+      if(of){
+        const lab=clip(of.label,30);if(lab)all('[data-offer-label]').forEach(n=>{n.textContent=lab;});
+        const img=assetUrl(base,of.image);
+        if(img&&offerImage&&offerHero){offerImage.src=img;offerHero.removeAttribute('hidden');}
+        offerOpenBtn.removeAttribute('hidden');
+      }else offerOpenBtn.setAttribute('hidden','');
     }
     const logo=assetUrl(base,shop.logo);if(logo)setLogo(logo);
     const hide=shop.verified===false||shop.verified===0||shop.verified==='0'||shop.verified==='false';
@@ -666,13 +763,13 @@ html,body{overscroll-behavior:none}
   /* v1.1.12: one banner (16:9), view only. The first image of the active revision is shown. */
   let slideCount=0,shownPopups=[];
   const seenBanner=new Set();
-  const bannerSeen=()=>{if(!slideCount||guestSpec||dialog.hidden||seenBanner.has(0))return;seenBanner.add(0);trackItem('content_impression',itemOf(shownPopups[0]));};
+  const bannerSeen=()=>{if(!slideCount||dialog.hidden||seenBanner.has(0))return;seenBanner.add(0);trackItem('content_impression',itemOf(shownPopups[0]));};
   const termsShown=()=>Boolean(termsDialog&&!termsDialog.hidden);
   const buildSlider=list=>{
     shownPopups=list.slice(0,1);
     if(sliderBox&&sliderTrack&&shownPopups.length){
       const slide=make('div','cp-hero-slide'),img=make('img');img.alt='';img.decoding='async';img.draggable=false;img.src=shownPopups[0];slide.appendChild(img);sliderTrack.appendChild(slide);
-      slideCount=1;sliderBox.hidden=false;if(!guestSpec)dialog.classList.remove('cp-no-hero');
+      slideCount=1;sliderBox.hidden=false;dialog.classList.remove('cp-no-hero');
     }
   };
   if(sliderBox)sliderBox.addEventListener('click',()=>{track('content_interaction','banner');trackItem('content_interaction',itemOf(shownPopups[0]));});
@@ -684,12 +781,8 @@ html,body{overscroll-behavior:none}
     access.setAttribute('aria-disabled','true');
     if(runtimeError){runtimeError.hidden=false;runtimeError.textContent=message;}
   };
-  /* v1.0.26: outside the opening hours the router says so in the page. */
-  const hoursText=String(stage.dataset.hours||'').replace(/[^0-9:–-]/g,'');
-  const closedText=()=>'WiFi đang ngoài giờ phục vụ'+(hoursText?' ('+hoursText+')':'')+'. Hẹn gặp lại bạn!';
   const prepare=()=>{
     if(runtimeError){runtimeError.hidden=true;runtimeError.textContent='';}
-    if(stage.dataset.closed==='1'){window.setTimeout(()=>showInfo(closedText()),0);}
     if(!preview&&!validRuntime()){setError('Phiên kết nối chưa sẵn sàng. Vui lòng kết nối lại Wi‑Fi.');return;}
     state='ready';
     if(portalMode==='website')trackImpression();
@@ -697,10 +790,15 @@ html,body{overscroll-behavior:none}
     access.setAttribute('aria-disabled','false');
   };
   const setOpen=open=>{stage.classList.toggle('is-open',open);access.setAttribute('aria-expanded',open?'true':'false');};
-  const showMain=()=>{
+  /* v3.6: one dialog, three views (main, offer form, offer done) and the terms on top of whichever is open. */
+  const views={main:mainView,offer:offerView,done:doneView};
+  let curView='main';
+  const showView=name=>{
+    curView=name;
     if(termsDialog){termsDialog.hidden=true;termsDialog.setAttribute('aria-hidden','true');}
-    if(mainView)mainView.hidden=false;
+    Object.keys(views).forEach(k=>{if(views[k])views[k].hidden=k!==name;});
   };
+  const showMain=()=>showView('main');
   const openDialog=(transitionMode='default')=>{
     if(state!=='ready'||!dialog.hidden)return;
     if(runtimeError&&state==='ready'){runtimeError.hidden=true;runtimeError.textContent='';}
@@ -731,7 +829,7 @@ html,body{overscroll-behavior:none}
   const openTerms=()=>{
     if(!termsDialog||dialog.hidden)return;
     track('content_interaction','terms');
-    if(mainView)mainView.hidden=true;
+    Object.keys(views).forEach(k=>{if(views[k])views[k].hidden=true;});
     termsDialog.hidden=false;
     termsDialog.setAttribute('aria-hidden','false');
     {const tb=termsDialog.querySelector('.scr');if(tb){tb.scrollTop=0;termsDialog.classList.remove('is-scrolled');if(!tb.dataset.sl){tb.dataset.sl='1';tb.addEventListener('scroll',()=>termsDialog.classList.toggle('is-scrolled',tb.scrollTop>2),{passive:true});}}}
@@ -740,47 +838,65 @@ html,body{overscroll-behavior:none}
   };
   const closeTerms=(restoreFocus=true)=>{
     if(!termsShown())return;
-    showMain();
+    showView(curView);
     if(restoreFocus&&termsOpen)termsOpen.focus({preventScroll:true});
   };
   const showInfo=(text)=>{if(runtimeError){runtimeError.hidden=false;runtimeError.textContent=text;}};
-  /* v2.4: check the popup form; returns the values, or null after marking the fields to fix */
-  const guestValues=()=>{
-    if(!guestSpec||!guestForm)return {};
-    const out={};let first=null;const yr=new Date().getFullYear();
-    guestSpec.forEach(f=>{
-      const lab=guestForm.querySelector('[data-k="'+f.k+'"]'),el=lab&&lab.querySelector('input,select');if(!el)return;
+  /* v3.6: check the offer form; returns the values, or null after marking the fields to fix. The phone is written as
+     0 and nine digits (the offer code), the birth date as dd/mm/yyyy. */
+  const offerValues=()=>{
+    if(!guestForm)return null;
+    const out={};let first=null;const now=new Date();
+    ['name','birthday','phone'].forEach(k=>{
+      const lab=guestForm.querySelector('[data-k="'+k+'"]'),el=lab&&lab.querySelector('input');if(!el)return;
       let v=String(el.value||'').trim(),msg='';
       if(!v){msg='Hãy nhập thông tin này';}
-      else if(f.k==='phone'){const d=v.replace(/[\s.-]/g,'');if(!/^(?:\+?84|0)\d{8,10}$/.test(d))msg='Số điện thoại chưa đúng';else v=d;}
-      else if(f.k==='year'){const n=Number(v);if(!/^\d{4}$/.test(v)||n<1900||n>yr)msg='Năm sinh chưa đúng';}
-      else if(f.k==='email'){if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)||/[^\x20-\x7E]/.test(v))msg='Email chưa đúng';}
+      else if(k==='phone'){let d=v.replace(/[\s.-]/g,'');if(/^\+?84/.test(d))d='0'+d.replace(/^\+?84/,'');if(!/^0\d{9}$/.test(d))msg='Số điện thoại chưa đúng';else v=d;}
+      else if(k==='birthday'){
+        const m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(v);
+        if(!m)msg='Ngày sinh chưa đúng';
+        else{const d=+m[1],mo=+m[2],y=+m[3],dt=new Date(y,mo-1,d);
+          if(y<1900||dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d||dt>now)msg='Ngày sinh chưa đúng';
+          else v=String(d).padStart(2,'0')+'/'+String(mo).padStart(2,'0')+'/'+y;}
+      }
       lab.classList.toggle('bad',Boolean(msg));lab.querySelector('.em').textContent=msg;
       if(msg&&!first)first=el;
-      if(v)out[f.k]=v;
+      if(v)out[k]=v;
     });
     if(first){try{first.focus({preventScroll:false});}catch(_e){}return null;}
     return out;
+  };
+  const showDone=code=>{
+    if(offerCode)offerCode.textContent=code;
+    showView('done');
+    window.setTimeout(()=>{try{confirms[confirms.length-1].focus({preventScroll:true});}catch(_e){}},60);
+  };
+  const submitOffer=async()=>{
+    if(state!=='ready'||!offerSubmit||offerSubmit.disabled)return;
+    const data=offerValues();if(data===null)return;
+    if(preview){showDone(data.phone);return;}
+    if(!validRuntime()){closeDialog(false);setError('Phiên kết nối không hợp lệ. Vui lòng kết nối lại WiFi.');return;}
+    offerSubmit.disabled=true;
+    const ctl=new AbortController();const tm=window.setTimeout(()=>ctl.abort(),8000);
+    try{
+      const gb=new URLSearchParams({action:'guest',session_id:sessionId,...data});
+      const r=await fetch(location.protocol==='http:'?location.origin+'/cgi-bin/portal':authorizeUrl,{method:'POST',body:gb,cache:'no-store',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},signal:ctl.signal});
+      const j=await r.json();
+      if(!j||j.ok!==true)throw new Error('offer');
+      showDone(data.phone);
+    }catch(_e){showInfo('Chưa gửi được thông tin. Vui lòng thử lại.');}
+    finally{window.clearTimeout(tm);offerSubmit.disabled=false;}
   };
   const setConfirmsDisabled=v=>confirms.forEach(b=>{b.disabled=v;});
   const commit=async()=>{
     if(state!=='ready')return;
     if(preview){closeDialog(true);return;}
     if(!validRuntime()){closeDialog(false);setError('Phiên kết nối không hợp lệ. Vui lòng kết nối lại WiFi.');return;}
-    let guestData=null;
-    if(guestSpec&&!preview){guestData=guestValues();if(guestData===null)return;}
     state='committing';
     setConfirmsDisabled(true);
     access.disabled=true;
     access.setAttribute('aria-disabled','true');
     const body=new URLSearchParams({action:'authorize',session_id:sessionId});
-    if(guestData&&Object.keys(guestData).length){
-      /* v2.4: send the form first; a failure here never blocks the connection. */
-      try{
-        const gb=new URLSearchParams({action:'guest',session_id:sessionId,...guestData});
-        await Promise.race([fetch(location.protocol==='http:'?location.origin+'/cgi-bin/portal':authorizeUrl,{method:'POST',body:gb,cache:'no-store',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'}}),new Promise(r=>window.setTimeout(r,3000))]);
-      }catch(_e){}
-    }
     const controller=new AbortController();
     const timeout=window.setTimeout(()=>controller.abort(),12000);
     try{
@@ -796,8 +912,6 @@ html,body{overscroll-behavior:none}
         const reason=response.status===403?'Phiên đã hết hạn. Hãy kết nối lại WiFi.':
           response.status===503?'Điểm phát WiFi đang mất kết nối Internet. Vui lòng thử lại sau ít phút.':
           response.status===409?'Router chưa cấp được quyền Internet. Vui lòng thử lại.':
-          response.status===423?closedText():
-          response.status===429?'Điểm phát đang đủ số khách. Vui lòng thử lại sau ít phút.':
           'Không thể xác nhận kết nối. Vui lòng thử lại.';
         throw new Error(reason);
       }
@@ -841,12 +955,15 @@ html,body{overscroll-behavior:none}
   access.addEventListener('touchstart',e=>{swipeY=e.touches&&e.touches[0]?e.touches[0].clientY:null;},{passive:true});
   access.addEventListener('touchend',e=>{const t=e.changedTouches&&e.changedTouches[0];if(swipeY!==null&&t&&swipeY-t.clientY>24&&!access.disabled){track('content_interaction','cta');openDialog();}swipeY=null;},{passive:true});
   document.querySelectorAll('.cp-panel').forEach(pn=>pn.addEventListener('animationend',()=>{pn.style.animation='none';}));
-  if(termsOpen)termsOpen.addEventListener('click',openTerms);
+  termsOpens.forEach(button=>button.addEventListener('click',openTerms));
+  if(offerOpenBtn)offerOpenBtn.addEventListener('click',()=>{showView('offer');window.setTimeout(()=>{const i=guestForm&&guestForm.querySelector('input');if(i){try{i.focus({preventScroll:true});}catch(_e){}}},60);});
+  if(offerBack)offerBack.addEventListener('click',()=>showView('main'));
+  if(offerSubmit)offerSubmit.addEventListener('click',submitOffer);
   termsCloses.forEach(button=>button.addEventListener('click',()=>closeTerms(true)));
   confirms.forEach(button=>button.addEventListener('click',commit));
-  if(guestForm)guestForm.addEventListener('submit',event=>{event.preventDefault();commit();});
+  if(guestForm)guestForm.addEventListener('submit',event=>{event.preventDefault();submitOffer();});
   cancels.forEach(button=>button.addEventListener('click',cancelDialog));
-  document.addEventListener('keydown',event=>{if(event.key!=='Escape')return;if(termsShown()){closeTerms(true);return;}if(!dialog.hidden)cancelDialog();});
+  document.addEventListener('keydown',event=>{if(event.key!=='Escape')return;if(termsShown()){closeTerms(true);return;}if(curView==='offer'){showView('main');return;}if(!dialog.hidden)cancelDialog();});
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden){
       if(mediaMode==='video'){

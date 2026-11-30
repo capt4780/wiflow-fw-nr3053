@@ -1,7 +1,7 @@
 #!/bin/sh
 # Link between the Wiflow agent (ucode, talks to WordPress) and the guest
 # portal engine (shell). The agent calls it; nothing here talks to WordPress
-# except portal-sync (content download) and portal-client (guest sessions).
+# except portal-sync (content download).
 #   portal-hb report            one JSON object: events, stats, portal state
 #   portal-hb ack <events> <guests>   WordPress accepted the report
 #   portal-hb content <rev>     fetch the content revision WordPress wants
@@ -9,7 +9,6 @@
 #   portal-hb memory            RAM report for the support report (diag)
 #   portal-hb netcheck          refresh the router Internet status when the loop has not (the agent asks)
 #   portal-hb unpaired          the router left its account: portal off, content and guests cleared
-#   portal-hb guest-settings <file.json>   apply a guest_settings command
 #   portal-hb guest-ssid <file.json>       apply a guest_ssid command (writes the new name; the agent reloads the radios)
 set -u
 . /usr/lib/wiflow/common.sh
@@ -54,7 +53,7 @@ content)
  portal_activate || exit 1
  ;;
 enable)
- # Content on the router and not in safe mode: the captive portal must be on.
+ # Content on the router: the captive portal must be on.
  portal_activate
  ;;
 timeok) state_set wp_time_ok 1 ;;
@@ -69,14 +68,7 @@ unpaired)
  uci set wiflow.core.portal_enabled='0'
  portal_storage_reset
  uci commit wiflow >/dev/null 2>&1 || true
- rm -f "$GUEST_KNOWN" "$EVENT_QUEUE" "$GUEST_QUEUE" /tmp/wiflow-guest-seen.* "$HEARTBEAT_KICK" "$ADSTATS" "$ADSTATS.sending" 2>/dev/null || true
- rm -rf "$CLIENT_SESSIONS"/* 2>/dev/null || true
- ;;
-guest-settings)
- f="${2:-}"; [ -f "$f" ] || exit 2
- g(){ jsonfilter -i "$f" -e "@.$1" 2>/dev/null || true; }
- se="$(g sched_enabled)"; case "$se" in true|1) se=1;; false|0) se=0;; *) se='';; esac
- guest_settings_set "$(g session_min)" "$(g max)" "$se" "$(g sched_from)" "$(g sched_to)" "$(g sched_days)" "$(g sched_week)"
+ rm -f "$EVENT_QUEUE" "$EVENT_QUEUE.sending" "$GUEST_QUEUE" "$GUEST_QUEUE.sending" /tmp/wiflow-guest-pending.* "$HEARTBEAT_KICK" "$ADSTATS" "$ADSTATS.sending" 2>/dev/null || true
  ;;
 guest-ssid)
  f="${2:-}"; [ -f "$f" ] || exit 2
