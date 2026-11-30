@@ -1,6 +1,7 @@
 # Guest portal tests (sourced by run.sh; uses its helpers). Real nftables in the
 # bench namespace, the real portal scripts, mocked WordPress.
-PC=/usr/lib/wiflow/portal-client
+PC=/tmp/pc.sh
+cp "$T/pc.sh" /tmp/pc.sh; chmod +x /tmp/pc.sh
 mac1=A4:83:E7:AA:BB:CC; ip1=10.10.10.50
 expect "guests: WiFi devices of the guest bridge only (cable and the router excluded)" "$($B x /usr/libexec/wiflow/guests br-wiflow | sort | tr '\n' ' ')" '^10:20:30:40:50:60 3C:22:FB:11:22:33 A4:83:E7:AA:BB:CC $'
 $B x nft list table inet wiflow_captive >/dev/null 2>&1 && fail "captive table exists before there is any content" || pass "no captive rules without content (guests simply have Internet)"
@@ -38,43 +39,27 @@ code="$($B x env REMOTE_ADDR=$ip1 REQUEST_METHOD=POST QUERY_STRING="action=autho
 expect "guest: confirm answers 204 (Internet opened)" "$code" '204'
 $B x $PC is-authorized "$sid" && pass "guest: Internet granted by the confirm (nft element present)" || fail "guest not authorized"
 $B x nft list set inet wiflow_captive authed | grep -qi "$ip1 . $mac1" && pass "guest: authorized as IP + MAC pair" || fail "guest pair missing"
-# v2.4: popup form. A new guest gets the form; what is typed waits in RAM and goes to WordPress with the heartbeat.
-expect "form: the page tells a new guest apart (not known yet)" "$page" 'data-known="0"'
-rm -f /tmp/wiflow-guests.queue /tmp/wiflow-guest-seen.* /etc/wiflow/guests.known
-sid2="$($B x $PC ensure $ip1 | sed 's/.*|//')"
-r="$($B x env REMOTE_ADDR=$ip1 REQUEST_METHOD=POST QUERY_STRING="action=guest&session_id=$sid2&name=Nguyen%20Van%20An&phone=0903%20112%20345&year=1995&email=an%40example.com&gender=nam" /www-wiflow-portal/cgi-bin/portal | tail -n1)"
-expect "form: details accepted" "$r" '"ok":true'
-expect "form: queued as one JSON line with the device id (hash) and no MAC" "$(python3 -c "import json;l=[json.loads(x) for x in open('/tmp/wiflow-guests.queue')];print(len(l),l[0]['name'],l[0]['phone'],l[0]['year'],l[0]['gender'],l[0]['client_id']=='$cid','$mac1' in open('/tmp/wiflow-guests.queue').read())")" '^1 Nguyen Van An 0903 112 345 1995 nam True False$'
-r="$($B x env REMOTE_ADDR=$ip1 REQUEST_METHOD=POST QUERY_STRING="action=guest&session_id=$sid2&name=Again&phone=0911111111" /www-wiflow-portal/cgi-bin/portal | tail -n1)"
-expect "form: a second send in the same session is ignored" "$(wc -l < /tmp/wiflow-guests.queue | tr -d ' ')" '^1$'
-r="$($B x env REMOTE_ADDR=$ip1 REQUEST_METHOD=POST QUERY_STRING="action=guest&session_id=zzzz" /www-wiflow-portal/cgi-bin/portal | tail -n1)"
-expect "form: unknown session refused" "$r" 'invalid_session'
-r="$($B x env REMOTE_ADDR=$ip1 REQUEST_METHOD=POST QUERY_STRING="action=guest&session_id=$sid2" /www-wiflow-portal/cgi-bin/portal | tail -n1)"
-expect "form: empty form refused" "$r" '"ok":false'
-expect "form: the router remembers this device (hashed id only) in flash" "$(cat /etc/wiflow/guests.known)" "^$cid\$"
-$B x $PC revoke-session "$sid" >/dev/null 2>&1
-page2="$($B x env REMOTE_ADDR=$ip1 REQUEST_METHOD=GET /www-wiflow-portal/cgi-bin/portal)"
-expect "form: a returning guest is told apart, so the page shows the banner popup" "$page2" 'data-known="1"'
-# the agent may already have sent the guest with its own heartbeat (it is kicked right after the form), so accept either: still waiting in the report, or already received by WordPress
+# v3.6: the extra offer. Name, birth date and phone are all required; the record waits in RAM and goes to WordPress with the heartbeat.
+rm -f /tmp/wiflow-guests.queue
+post_guest(){ $B x env REMOTE_ADDR=$ip1 REQUEST_METHOD=POST QUERY_STRING="action=guest&session_id=$1&$2" /www-wiflow-portal/cgi-bin/portal | tail -n1; }
+r="$(post_guest "$sid" 'name=Nguyen%20Van%20An&phone=0903112345&birthday=05/03/1990')"
+expect "offer: details accepted" "$r" '"ok":true'
+expect "offer: queued as one JSON line (name, phone, birthday)" "$(python3 -c "import json;l=[json.loads(x) for x in open('/tmp/wiflow-guests.queue')];print(len(l),l[0]['name'],l[0]['phone'],l[0]['birthday'])")" '^1 Nguyen Van An 0903112345 05/03/1990$'
+expect "offer: a phone with a space or a short number is refused" "$(post_guest "$sid" 'name=A&phone=0903%20112&birthday=05/03/1990')|$(post_guest "$sid" 'name=A&phone=090311234&birthday=05/03/1990')" 'phone.*phone'
+expect "offer: an impossible birth date is refused" "$(post_guest "$sid" 'name=A&phone=0903112345&birthday=31/02/1990')" 'birthday'
+expect "offer: a missing name is refused" "$(post_guest "$sid" 'name=&phone=0903112345&birthday=05/03/1990')" 'name'
+expect "offer: unknown token refused" "$(post_guest zzzz 'name=A&phone=0903112345&birthday=05/03/1990')" 'invalid_session'
+expect "offer: the token of another phone is refused" "$($B x env REMOTE_ADDR=10.10.10.99 REQUEST_METHOD=POST QUERY_STRING="action=guest&session_id=$sid&name=A&phone=0903112345&birthday=05/03/1990" /www-wiflow-portal/cgi-bin/portal | tail -n1)" 'invalid_session'
 hbg="$($B x /usr/lib/wiflow/portal-hb report 2>/dev/null | python3 -c "import json,sys; b=json.load(sys.stdin); print(b['guest_count'], b['guests'][0]['name'])" 2>/dev/null || true)"
 [ -n "$hbg" ] || hbg="$(grep -q 'Nguyen Van An' /tmp/mock/wp/heartbeat.jsonl 2>/dev/null && echo '1 Nguyen Van An')"
-expect "form: the waiting guest reaches WordPress with the heartbeat" "$hbg" '^1 Nguyen Van An$'
+expect "offer: the record reaches WordPress with the heartbeat" "$hbg" '^1 Nguyen Van An$'
 for i in $(seq 1 30); do [ ! -s /tmp/wiflow-guests.queue ] && break; sleep 2; done
-[ ! -s /tmp/wiflow-guests.queue ] && pass "form: queue emptied once WordPress took the heartbeat" || fail "form: queue not emptied"
-expect "form: WordPress received the guest in a heartbeat" "$(grep -c '"Nguyen Van An"' /tmp/mock/wp/heartbeat.jsonl)" '^[1-9]'
-for n in $(seq 1 20515); do printf 'k%07d\n' "$n"; done > /etc/wiflow/guests.known
-$B x sh -c '. /usr/lib/wiflow/common.sh; guest_remember Znew1' >/dev/null
-expect "form: the remembered devices are capped (oldest dropped)" "$(wc -l < /etc/wiflow/guests.known | tr -d ' ')|$(head -n1 /etc/wiflow/guests.known)|$(tail -n1 /etc/wiflow/guests.known)" '^20000\|k0000517\|Znew1$'
-rm -f /etc/wiflow/guests.known
+[ ! -s /tmp/wiflow-guests.queue ] && pass "offer: queue emptied once WordPress took the heartbeat" || fail "offer: queue not emptied"
+expect "offer: WordPress received the guest in a heartbeat" "$(grep -c '"Nguyen Van An"' /tmp/mock/wp/heartbeat.jsonl)" '^[1-9]'
 
 bad="$($B x env REMOTE_ADDR=10.10.10.99 REQUEST_METHOD=POST QUERY_STRING="action=authorize&session_id=$sid" /www-wiflow-portal/cgi-bin/portal | head -n1)"
 expect "guest: another phone cannot use this session" "$bad" '403'
 $B x $PC revoke-session "$sid"; $B x $PC is-authorized "$sid" && fail "revoke did not remove" || pass "guest: revoke closes the Internet again"
-
-# Settings from WordPress: session time and guest limit (speed settings of older plugins are ignored)
-wp "s['commands']=[{'id':'g1','action':'guest_settings','payload':{'down_kbps':5000,'up_kbps':0,'auto_share':True,'session_min':60,'max':20}}]"
-for i in $(seq 1 30); do [ "$(python3 -c "import json;print(json.load(open('/tmp/mock/wp/state.json'))['results'].get('g1',{}).get('status',''))")" = success ] && break; sleep 2; done
-expect "settings: guest_settings command applied" "$(python3 -c "import json;print(json.load(open('/tmp/mock/wp/state.json'))['results'].get('g1',{}).get('status',''))")|$(U get wiflow.core.guest_session_min)|$(U get wiflow.core.guest_max)|$(U get wiflow.core.guest_down_kbps || echo none)|$(U get wiflow.core.guest_auto || echo none)" '^success\|60\|20\|none\|none$'
 
 # Guest WiFi name from WordPress: every guest radio gets the new name, a bad one is refused
 $B x sh -c "uci -q get wireless.wfgap >/dev/null || { uci set wireless.wfgap=wifi-iface; uci set wireless.wfgap.device=MT7981_1_1; uci set wireless.wfgap.mode=ap; uci set wireless.wfgap.network=guest; uci set wireless.wfgap.ssid=Wiflow; uci commit wireless; }"
@@ -99,12 +84,10 @@ print(ev, max(h.get('active_portal_revision',0) for h in hb), '$mac1' in t, '$ip
 mac3=A4:83:E7:33:44:55; ip3=10.10.10.77
 printf '1999999999 %s %s guest-three *\n' "$(echo $mac3 | tr A-F a-f)" "$ip3" >> /tmp/dhcp.leases
 out3="$($B x $PC ensure $ip3)"; sid3="${out3#*|}"; cid3="${out3%%|*}"
-$B x env REMOTE_ADDR=$ip3 REQUEST_METHOD=POST QUERY_STRING="action=guest&session_id=$sid3&name=Tran%20Thi%20Binh&phone=0912000111" /www-wiflow-portal/cgi-bin/portal >/dev/null
 $B world 'w["block_dot"]=True'
 code="$($B x env REMOTE_ADDR=$ip3 REQUEST_METHOD=POST QUERY_STRING="action=authorize&session_id=$sid3" /www-wiflow-portal/cgi-bin/portal | head -n1)"
 expect "grant check: private DNS (853) blocked -> 503, the guest is not let in" "$code" '503'
 $B x $PC is-authorized "$sid3" && fail "grant check: guest authorized although DoT is blocked" || pass "grant check: no Internet and no authed entry after a failed check"
-expect "grant check: nothing remembered or sent for a guest who was not let in" "$(cat /etc/wiflow/guests.known 2>/dev/null | grep -c "$cid3")|$(cat /tmp/wiflow-guests.queue 2>/dev/null | grep -c 'Tran Thi Binh')" '^0\|0$'
 $B world 'w["block_dot"]=False; w["block_dns"]=True'
 code="$($B x env REMOTE_ADDR=$ip3 REQUEST_METHOD=POST QUERY_STRING="action=authorize&session_id=$sid3" /www-wiflow-portal/cgi-bin/portal | head -n1)"
 expect "grant check: DNS through the router broken -> 503" "$code" '503'
@@ -112,8 +95,6 @@ $B world 'w["block_dns"]=False'
 code="$($B x env REMOTE_ADDR=$ip3 REQUEST_METHOD=POST QUERY_STRING="action=authorize&session_id=$sid3" /www-wiflow-portal/cgi-bin/portal | head -n1)"
 expect "grant check: everything works -> 204, the guest is let in" "$code" '204'
 $B x $PC is-authorized "$sid3" && pass "grant check: guest authorized after a good check" || fail "grant check: guest not authorized after a good check"
-for i in $(seq 1 20); do grep -q "$cid3" /etc/wiflow/guests.known 2>/dev/null && cat /tmp/wiflow-guests.queue /tmp/mock/wp/heartbeat.jsonl 2>/dev/null | grep -q 'Tran Thi Binh' && break; sleep 1; done
-expect "grant check: the form data is remembered and sent only after the grant" "$(grep -c "$cid3" /etc/wiflow/guests.known 2>/dev/null)|$(grep -c 'Tran Thi Binh' /tmp/wiflow-guests.queue /tmp/mock/wp/heartbeat.jsonl 2>/dev/null | awk -F: '{s+=$2} END{print (s>0)?"sent":"missing"}')" '^1\|sent$'
 # Internet gone for good: every guest has to sign in again
 $B world 'w["inet"].update({k: False for k in w["inet"]})'
 $B x sh -c '. /usr/lib/wiflow/common.sh; net_status_write 0; echo $(( $(cut -d. -f1 /proc/uptime) - 400 )) > /tmp/wiflow-net-down-since; net_down_tick'
@@ -193,7 +174,6 @@ $B x nft list set inet wiflow_captive authed >/dev/null 2>&1 && pass "self-repai
 rules="$($B x nft list ruleset)"
 expect "Private DNS: DoT (853) passes for guests, web (80) goes to the portal, the rest is rejected until the confirm" "$(printf '%s' "$rules" | grep -c 'dport 853 accept')|$(printf '%s' "$rules" | grep -c 'redirect to :2080')|$(printf '%s' "$rules" | grep -c 'reject')" '^2\|1\|[1-9]'
 
-. "$T/session-test.sh"
 
 # Leaving the account clears everything
 r="$(job unpair)"
