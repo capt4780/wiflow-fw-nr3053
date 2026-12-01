@@ -284,9 +284,9 @@ checks = {
             "firewall.wiflow_guest.name='wiflow_guest'", "listen_http='10.10.10.1:2080'", "dest_port='2080'"]),
     "Wiflow App is part of the firmware (service enabled, native LuCI page, no standalone web app)":
         os.path.islink(F + "/etc/rc.d/S96wiflow") and not os.path.exists(F + "/www/wiflow")
-        and json.load(open(F + "/usr/share/luci/menu.d/luci-app-wiflow.json"))["admin/wiflow"]["title"] == "Overview",
+        and json.load(open(F + "/usr/share/luci/menu.d/luci-app-wiflow.json"))["admin/wiflow"]["title"] == "Setup",
     "Wiflow UI: solid buttons (no gradient fill on buttons)":
-        "linear-gradient" not in open(F + "/www/luci-static/wiflow/wiflow.css").read(),
+        "linear-gradient" not in re.sub(r"\.w-hero\{[^}]*\}", "", open(F + "/www/luci-static/wiflow/wiflow.css").read()),  # only the blue block may use a gradient
     "Wiflow UI: one stylesheet, phone bar + tablet rail + Vietnamese gate":
         not os.path.exists(F + "/www/luci-static/wiflow/ui.css")
         and "w-tabbar" in open(F + "/www/luci-static/wiflow/wiflow.css").read()
