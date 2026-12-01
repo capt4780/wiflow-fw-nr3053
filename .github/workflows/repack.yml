@@ -127,11 +127,11 @@ jobs:
           {
             echo "Wiflow OS $V cho Wiflow Router: ImmortalWrt v2.3.6 làm gọn, kernel và driver WiFi giữ nguyên."
             echo
-            echo "- Router: \`http://10.0.0.1\`, Gate \`WIFDIDNR3053\`, LuCI \`wiflow\` / \`wiflow\` hoặc \`root\` / \`1234\`"
+            echo "- Router: \`http://10.0.0.1\` vào thẳng trang đăng nhập, tài khoản mặc định \`wiflow\` / \`wiflow\` (đổi trong Wiflow App trên WordPress)"
             echo "- WiFi: \`Wiflow\` trên cả 2.4G và 5G (mở)"
             echo "- Quốc gia Việt Nam (5 GHz dùng cả kênh 100–140), múi giờ UTC+7 (Hồ Chí Minh / Hà Nội)"
             echo "- Nạp: LuCI → System → Backup / Flash Firmware, **bỏ chọn Keep settings**. Hướng dẫn: docs/HUONG-DAN-NAP.md"
-            echo "- Trang Tổng quan (mục đầu menu LuCI): liên kết tài khoản Wiflow, xem tình trạng router và portal cho khách (nội dung từ WordPress), nằm sẵn trong firmware. WiFi nguồn chọn ở trang WiFi → Nguồn Internet. Hướng dẫn: docs/HUONG-DAN-WIFLOW-APP.md"
+            echo "- Một trang Thiết lập: WiFi nguồn, Thiết bị, Bảo trì; liên kết tài khoản Wiflow và portal cho khách (nội dung từ WordPress) nằm sẵn trong firmware. Hướng dẫn: docs/HUONG-DAN-WIFLOW-APP.md"
             echo "- Mới ở 3.0: chia đều tốc độ cho khách tự động (mặc định tắt, bật ở trang WiFi), thẻ Tốc độ khách, giới hạn kết nối mới theo từng điện thoại, trang portal nén gzip, giao diện mới (nền xám nhạt, thẻ trắng, thanh menu mobile mới), popup portal ảnh 16:9 kèm đoạn giới thiệu tối đa 150 ký tự"
             echo "- Mới ở 3.0.1: trang Internet gọn hơn (quét WiFi nằm trong WiFi nguồn, Tốc độ khách nằm trong WiFi khách với công tắc Cân bằng), sửa chữ tiếng Anh còn sót ở card tốc độ"
             echo "- Mới ở 3.0.2: tên model/thiết bị là Wiflow Router ở banner, trang Hệ thống, tiêu đề phát hành và dữ liệu gửi lên WordPress"
@@ -147,6 +147,8 @@ jobs:
             echo "- Mới ở 3.3: khách chỉ được cấp mạng khi Internet, DNS và DNS riêng tư (853) đều chạy; chưa cấp được thì không ghi nhận gì và portal hiện lại. Mất Internet quá 5 phút thì mọi khách phải đăng nhập lại portal. Khi wifi nguồn mất, router nối lại thưa dần (2, 5, 10, rồi 15 phút một lần) để wifi khách ít bị rớt. Thông tin khách điền form chỉ lưu sau khi được cấp mạng. Dùng cùng Wiflow App 3.3."
             echo "- Mới ở 3.4: bản gọn nhẹ, tập trung portal, tốc độ và ổn định phiên. Bỏ Cân bằng tốc độ, giới hạn tốc độ từng khách, đo tốc độ và lịch sử theo phút. Khách đã được cấp mạng được router giữ bằng bộ đếm nhàn rỗi 30 phút do nftables tự làm (không còn dò từng khách); giờ phục vụ, số khách tối đa và quét phiên gộp vào một vòng không tạo tiến trình con. Khách đang dùng mạng lúc cổng chào tắt (chế độ an toàn, hết gói, chưa có nội dung) được giữ mạng khi cổng chào bật lại. Luật chặn portal được dựng sớm lúc khởi động, kiểm tra mạng chỉ báo mất sau 2 lần lỗi liên tiếp, DNS riêng tư thử 4 máy chủ và tự bỏ qua 30 phút nếu mạng chặn cổng 853, captive-api trả đúng trạng thái thật, trang Tổng quan và WordPress hiện trạng thái cổng chào. Cần Wiflow App 3.4."
             echo "- Mới ở 3.5: ổn định Internet nguồn. Tải nội dung portal nhẹ hơn: giới hạn 1 MB/s, tải tiếp phần dang dở thay vì tải lại, nghỉ lâu dần sau mỗi lần lỗi. Kiểm tra Internet chỉ do một nơi làm, ba phép thử song song, chỉ báo mất sau 2 lần lỗi liên tiếp. Tự phục hồi không cắt mạng khi router nguồn vẫn trả lời, và tạm dừng khi đang sửa mạng hoặc WiFi trong LuCI, đang tải nội dung, hoặc vừa khởi động lại mạng. Cổng portal chỉ khởi động lại khi thật sự không chạy. Nhật ký và báo cáo chẩn đoán có thêm dòng RAM. Sửa nút ngôn ngữ bị đẩy ra ngoài ở cửa sổ PC thấp, thêm điều khiển bàn phím (Esc, mũi tên). Cần Wiflow App 3.5."
+            echo "- Mới ở 3.7: một trang Thiết lập; tên WiFi khách, tên đăng nhập và mật khẩu thiết bị đổi từ WordPress; mã thiết bị = WIFDID + 6 số cuối MAC; bỏ mã bảo vệ (Gate)"
+            echo "- Mới ở 3.8: ẩn thanh cuộn"
             echo
             echo '```'; cat dist/SHA256SUMS; echo '```'
             echo; echo '<details><summary>Kiểm tra</summary>'; echo; echo '```'; cat dist/report/rom-check.txt; echo '```'; echo '</details>'
