@@ -11,9 +11,9 @@ first boot.
 """
 import glob, json, os, sys
 
-KEEP = {"admin", "admin/wiflow", "admin/wifi", "admin/system"}
-# The three pages come from luci-app-wiflow.json only; the stock "admin/system" node
-# (a first-child folder) must not be merged over it.
+KEEP = {"admin", "admin/wiflow"}
+# The page comes from luci-app-wiflow.json only; the stock "admin/wifi" and
+# "admin/system" nodes must not be merged over it.
 OWN = {"admin/wiflow", "admin/wifi", "admin/system"}
 TECH = {"translations", "ubus", "uci", "logout", "menu"}
 
