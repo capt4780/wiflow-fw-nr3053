@@ -286,7 +286,7 @@ body:not(.modal-overlay-active) #modal_overlay{display:none}
 .w-btn.w-p:not(:disabled):active{background:var(--pri-ink)}
 .w-act[hidden]{display:none}/* page frame: LuCI puts its view into #maincontent */
 .w-main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;position:relative}
-.w-pg{scrollbar-width:thin}
+.w-pg{scrollbar-width:none}
 .w-pg>.w-col>#view{display:block}
 #view>.spinning,.spinning{display:flex;align-items:center;gap:12px;color:var(--mut);padding:24px 0}
 .spinning::before{content:"";width:20px;height:20px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--pri);animation:w-sp .9s linear infinite;background:none;margin:0}
@@ -411,3 +411,7 @@ html,body{touch-action:pan-x pan-y}
 .w-hf{display:flex;gap:10px;align-items:center}.w-hf .w-in{flex:1;min-width:0;background:rgba(255,255,255,.16)}.w-hf .w-in input{color:#fff}.w-hf .w-in input::placeholder{color:rgba(255,255,255,.65)}
 .w-setup .w-gr{max-width:880px}
 @media(min-width:700px){.w-hero{grid-template-columns:repeat(12,minmax(0,1fr))}.w-hero>.w-hs{grid-column:span 7}.w-hero>.w-hg{grid-column:span 5}}
+
+/* 3.8: no scrollbars */
+*{scrollbar-width:none;-ms-overflow-style:none}
+*::-webkit-scrollbar{display:none;width:0;height:0}
