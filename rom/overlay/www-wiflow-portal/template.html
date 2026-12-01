@@ -844,6 +844,22 @@ html,body{overscroll-behavior:none}
   const showInfo=(text)=>{if(runtimeError){runtimeError.hidden=false;runtimeError.textContent=text;}};
   /* v3.6: check the offer form; returns the values, or null after marking the fields to fix. The phone is written as
      0 and nine digits (the offer code), the birth date as dd/mm/yyyy. */
+  /* The birth date is understood as typed: 01011996, 1/1/1996, 01-01-1996, 01.01.96 and 010196 all become dd/mm/yyyy. */
+  const parseBirthday=(raw,now)=>{
+    const s=String(raw).trim();let d,mo,y;
+    if(/^\d+$/.test(s)){
+      if(s.length===8){d=+s.slice(0,2);mo=+s.slice(2,4);y=+s.slice(4);}
+      else if(s.length===6){d=+s.slice(0,2);mo=+s.slice(2,4);y=+s.slice(4);}
+      else return null;
+    }else{
+      const m=/^(\d{1,2})[\s\/.,-]+(\d{1,2})[\s\/.,-]+(\d{2}|\d{4})$/.exec(s);if(!m)return null;
+      d=+m[1];mo=+m[2];y=+m[3];
+    }
+    if(y<100)y+=y<=now.getFullYear()%100?2000:1900;
+    const dt=new Date(y,mo-1,d);
+    if(y<1900||dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d||dt>now)return null;
+    return String(d).padStart(2,'0')+'/'+String(mo).padStart(2,'0')+'/'+y;
+  };
   const offerValues=()=>{
     if(!guestForm)return null;
     const out={};let first=null;const now=new Date();
@@ -853,11 +869,8 @@ html,body{overscroll-behavior:none}
       if(!v){msg='Hãy nhập thông tin này';}
       else if(k==='phone'){let d=v.replace(/[\s.-]/g,'');if(/^\+?84/.test(d))d='0'+d.replace(/^\+?84/,'');if(!/^0\d{9}$/.test(d))msg='Số điện thoại chưa đúng';else v=d;}
       else if(k==='birthday'){
-        const m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(v);
-        if(!m)msg='Ngày sinh chưa đúng';
-        else{const d=+m[1],mo=+m[2],y=+m[3],dt=new Date(y,mo-1,d);
-          if(y<1900||dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d||dt>now)msg='Ngày sinh chưa đúng';
-          else v=String(d).padStart(2,'0')+'/'+String(mo).padStart(2,'0')+'/'+y;}
+        const b=parseBirthday(v,now);
+        if(!b)msg='Ngày sinh chưa đúng';else v=b;
       }
       lab.classList.toggle('bad',Boolean(msg));lab.querySelector('.em').textContent=msg;
       if(msg&&!first)first=el;
