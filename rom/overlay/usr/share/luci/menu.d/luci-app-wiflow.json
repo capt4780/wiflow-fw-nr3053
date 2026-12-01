@@ -1,36 +1,10 @@
 {
 	"admin/wiflow": {
-		"title": "Overview",
+		"title": "Setup",
 		"order": 1,
 		"action": {
 			"type": "view",
-			"path": "wiflow/account"
-		},
-		"depends": {
-			"acl": [
-				"luci-app-wiflow"
-			]
-		}
-	},
-	"admin/wifi": {
-		"title": "Internet",
-		"order": 2,
-		"action": {
-			"type": "view",
-			"path": "wiflow/wifi"
-		},
-		"depends": {
-			"acl": [
-				"luci-app-wiflow"
-			]
-		}
-	},
-	"admin/system": {
-		"title": "System",
-		"order": 3,
-		"action": {
-			"type": "view",
-			"path": "wiflow/system"
+			"path": "wiflow/setup"
 		},
 		"depends": {
 			"acl": [

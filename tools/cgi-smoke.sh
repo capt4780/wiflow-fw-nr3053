@@ -5,9 +5,8 @@
 # ubus, html, lucihttp, luci.core) are replaced by small stubs
 # (tools/ucode-stubs); fs, math and log are real.
 #
-# Checks: login page renders, gate refuses wrong codes, credentials are
-# refused before the gate, correct code -> login form, wiflow/wiflow and
-# root/1234 log in, a forged gate cookie is refused, and every menu page,
+# Checks: login page renders (no access code), wiflow/wiflow and
+# root/nr3053 log in, and every menu page,
 # the menu and the translations render without a ucode error.
 #
 # usage: tools/cgi-smoke.sh <rootfs> <ucode build dir (ucode, libucode.so, fs.so, math.so, log.so)>
@@ -52,26 +51,15 @@ req() { # path cookie body
 has() { grep -q "$2" <<<"$1"; }
 
 r="$(req /)"
-has "$r" '^Status: 403' && has "$r" 'data-title="Security code"' && ok "login page renders, gate shown first" || no "login page: $(head -c 400 <<<"$r" | tr '\r\n\t' '|| ')"
-has "$r" 'class="w-lang"' && has "$r" 'data-l="en"' && ok "gate has the language button" || no "gate language button missing"
+has "$r" '^Status: 403' && has "$r" 'data-title="Sign in"' && ! has "$r" 'Security code' && ok "login page renders, no access code" || no "login page: $(head -c 400 <<<"$r" | tr '\r\n\t' '|| ')"
+has "$r" 'class="w-lang"' && has "$r" 'data-l="en"' && ok "login has the language button" || no "login language button missing"
 r="$(req / "wf_lang=en")"
-has "$r" 'data-lang="en"' && ok "language cookie switches the gate page" || no "language cookie ignored"
-r="$(req / "" "wf_gate_code=WRONG")"
-has "$r" 'Wrong security code' && ok "wrong access code refused" || no "wrong code not refused"
-r="$(req / "" "luci_username=wiflow&luci_password=wiflow")"
-has "$r" 'data-title="Security code"' && ! has "$r" '^Status: 302' && ok "credentials refused before the gate" || no "login possible without the gate"
+has "$r" 'data-lang="en"' && ok "language cookie switches the login page" || no "language cookie ignored"
 
-r="$(req / "" "wf_gate_code=wifdidnr3053")"
-tok="$(grep -o 'wiflow_gate=[0-9a-f]\{32\}' <<<"$r" | head -n1)"
-[ -n "$tok" ] && has "$r" 'data-title="Sign in"' && ok "correct access code gives a token and the login form" || no "gate pass failed"
-
-for cred in "wiflow:wiflow" "root:1234"; do
-	r="$(req / "$tok" "luci_username=${cred%%:*}&luci_password=${cred#*:}")"
-	has "$r" '^Status: 302' && ok "login ${cred%%:*} after the gate" || no "login ${cred%%:*} failed"
+for cred in "wiflow:wiflow" "root:nr3053"; do
+	r="$(req / "" "luci_username=${cred%%:*}&luci_password=${cred#*:}")"
+	has "$r" '^Status: 302' && ok "login ${cred%%:*}" || no "login ${cred%%:*} failed"
 done
-
-r="$(req / "wiflow_gate=0123456789abcdef0123456789abcdef" "luci_username=wiflow&luci_password=wiflow")"
-! has "$r" '^Status: 302' && ok "forged gate cookie refused" || no "forged gate cookie accepted"
 
 sess="sysauth_http=abcdef0123456789abcdef0123456789"
 pages="$(python3 - "$C" <<'PY'

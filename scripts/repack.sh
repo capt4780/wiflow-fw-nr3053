@@ -110,13 +110,13 @@ s = s.replace('\t\t\tif flock -x 200; then', add + '\t\t\tif flock -x 200; then'
 open(p, 'w').write(s)
 PY
 
-# second web admin account wiflow / wiflow (root / 1234 stays for deep access)
+# second web admin account wiflow / wiflow (root / nr3053 stays for deep access, one password for every router)
 grep -q "option username 'root'" "$F/etc/config/rpcd" || die "rpcd: root login not found"
 whash="$(openssl passwd -1 wiflow)"
-printf "\nconfig login\n\toption username 'wiflow'\n\toption password '%s'\n\tlist read '*'\n\tlist write '*'\n" "$whash" >> "$F/etc/config/rpcd"
+printf "\nconfig login\n\toption username 'wiflow'\n\toption wiflow '1'\n\toption password '%s'\n\tlist read '*'\n\tlist write '*'\n" "$whash" >> "$F/etc/config/rpcd"
 
-# root password 1234
-hash="$(openssl passwd -1 1234)"
+# root password nr3053
+hash="$(openssl passwd -1 nr3053)"
 sed -i "s|^root:[^:]*:|root:$hash:|" "$F/etc/shadow"
 
 # display names only. DISTRIB_ID/DISTRIB_RELEASE and os-release VERSION stay

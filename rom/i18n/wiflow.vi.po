@@ -513,7 +513,7 @@ msgid "Could not start."
 msgstr "Không thể bắt đầu."
 
 msgid "Device ID"
-msgstr "ID thiết bị"
+msgstr "Mã thiết bị"
 
 msgid "Devices now"
 msgstr "Thiết bị hiện tại"
@@ -1024,7 +1024,7 @@ msgid "MAC address"
 msgstr "Địa chỉ MAC"
 
 msgid "Maintenance"
-msgstr "Bảo trì thiết bị"
+msgstr "Bảo trì"
 
 msgid "Manual"
 msgstr "Thủ công"
@@ -1332,3 +1332,15 @@ msgstr "Tên WiFi khách"
 
 msgid "The name is over 32 bytes (accented letters count 2-3)."
 msgstr "Tên quá 32 byte (chữ có dấu tính 2-3 byte)."
+
+msgid "Setup"
+msgstr "Thiết lập"
+
+msgid "Connect"
+msgstr "Kết nối"
+
+msgid "Connection"
+msgstr "Đường kết nối"
+
+msgid "Model"
+msgstr "Model"

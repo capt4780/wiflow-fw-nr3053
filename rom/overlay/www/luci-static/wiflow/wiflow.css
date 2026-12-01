@@ -390,3 +390,24 @@ html,body{touch-action:pan-x pan-y}
 .w-up .w-bar i{background:var(--ok)}
 
 .w-cnt{text-align:right;font-size:13px;color:var(--mut);margin-top:-6px}.w-cnt.w-bad{color:var(--bad)}
+
+/* ---- Setup: the blue block ---- */
+.w-hero{border-radius:28px;background:linear-gradient(135deg,#0054F0 0%,#0B3FC2 60%,#102A8F 100%);color:#fff;padding:24px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr);position:relative;overflow:hidden;max-width:880px}
+.w-hero:after{content:"";position:absolute;right:-90px;top:-90px;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}
+.w-hero>*{position:relative;z-index:1;min-width:0}
+.w-hs{display:flex;flex-direction:column;gap:18px}
+.w-hl{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:rgba(255,255,255,.8)}
+.w-hl i{width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center}
+.w-hb{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1;display:flex;align-items:center;gap:12px}
+.w-hb .w-dot{width:12px;height:12px;border-radius:50%;background:#52E5A0}
+.w-hb.w-off .w-dot{background:#FFB4B4}
+.w-hm{display:flex;gap:28px;flex-wrap:wrap}.w-hm>div{display:flex;flex-direction:column;gap:2px;min-width:0}.w-hm span{font-size:13px;color:rgba(255,255,255,.7)}.w-hm b{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.w-hbs{display:flex;gap:10px;flex-wrap:wrap}
+.w-btn.w-h{background:#fff;color:#0B3FC2}
+.w-hg{background:rgba(255,255,255,.12);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.w-hv{font-size:18px;font-weight:600;display:flex;align-items:center;gap:10px;flex-wrap:wrap;overflow-wrap:anywhere}
+.w-hc{font-size:12.5px;font-weight:600;background:rgba(82,229,160,.22);color:#9BF0C4;padding:3px 10px;border-radius:999px}
+.w-hsep{height:1px;background:rgba(255,255,255,.14)}
+.w-hf{display:flex;gap:10px;align-items:center}.w-hf .w-in{flex:1;min-width:0;background:rgba(255,255,255,.16)}.w-hf .w-in input{color:#fff}.w-hf .w-in input::placeholder{color:rgba(255,255,255,.65)}
+.w-setup .w-gr{max-width:880px}
+@media(min-width:700px){.w-hero{grid-template-columns:repeat(12,minmax(0,1fr))}.w-hero>.w-hs{grid-column:span 7}.w-hero>.w-hg{grid-column:span 5}}

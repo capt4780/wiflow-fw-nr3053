@@ -2,12 +2,12 @@
 
 Wiflow App nằm sẵn trong firmware (mục đầu tiên của thanh bên, không cài gói riêng). Nó **liên kết router với tài khoản Wiflow** (WordPress) và **hiển thị tình trạng router**. Nội dung portal, tốc độ, giờ mở cửa và số khách tối đa được đặt trên WordPress.
 
-WiFi và mạng (WiFi nguồn, tên và mật khẩu WiFi, địa chỉ LAN) cài thẳng trong LuCI.
+WiFi nguồn cài ngay trên trang Thiết lập của router. Tên WiFi khách và tài khoản đăng nhập router chỉ đổi trong Wiflow App trên WordPress.
 
 ## Cài WiFi nguồn
 
-1. **Network → Wireless**, ở radio muốn bắt nguồn bấm **Scan**.
-2. Chọn mạng, bấm **Join Network**, nhập mật khẩu, bấm **Submit**, rồi **Save & Apply**.
+1. Trang **Thiết lập**, bấm **WiFi nguồn**.
+2. Chọn mạng, nhập mật khẩu, bấm **Kết nối**. Router áp dụng ngay.
 
 ## Liên kết tài khoản
 
@@ -29,9 +29,8 @@ Số liệu được router lưu trong RAM, mất khi khởi động lại (bi�
 
 ## Đăng nhập
 
-- Gate: `WIFDIDNR3053` (dùng chung) hoặc 6 số cuối của mã thiết bị `WIFDID-NR3053-xxxxxx`.
-- LuCI: `wiflow` / `wiflow` hoặc `root` / `1234`.
+- Đăng nhập router: `wiflow` / `wiflow` (đổi trong Wiflow App).
 
 ## Menu LuCI
 
-Tổng quan (Overview) · WiFi · Hệ thống (System) · Đăng xuất. Thanh bên gập lại: chỉ nhóm đang chọn được mở. Các mục khác đã gỡ khỏi firmware.
+Một trang duy nhất: Thiết lập (khối xanh, Thiết bị, Bảo trì) và nút Đăng xuất. Các mục khác đã gỡ khỏi firmware.

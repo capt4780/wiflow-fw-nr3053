@@ -10,6 +10,7 @@
 #   portal-hb netcheck          refresh the router Internet status when the loop has not (the agent asks)
 #   portal-hb unpaired          the router left its account: portal off, content and guests cleared
 #   portal-hb guest-ssid <file.json>       apply a guest_ssid command (writes the new name; the agent reloads the radios)
+#   portal-hb device-setup <file.json>     apply a device_setup command: guest WiFi name, web login name and password hash (any of them)
 set -u
 . /usr/lib/wiflow/common.sh
 
@@ -82,6 +83,55 @@ guest-ssid)
  done
  [ "$c" -gt 0 ] || exit 2
  uci -q commit wireless || exit 2
+ ;;
+device-setup)
+ # ssid / username / password_hash from WordPress, any of them; prints "wifi" when the radios need a reload
+ f="${2:-}"; [ -f "$f" ] || exit 2
+ n="$(jsonfilter -i "$f" -e '@.ssid' 2>/dev/null || true)"
+ u="$(jsonfilter -i "$f" -e '@.username' 2>/dev/null || true)"
+ h="$(jsonfilter -i "$f" -e '@.password_hash' 2>/dev/null || true)"
+ [ -n "$n$u$h" ] || exit 2
+ if [ -n "$n" ]; then
+  case "$n" in *[[:cntrl:]]*) exit 2;; esac
+  [ "$(printf %s "$n" | wc -c)" -le 32 ] || exit 2
+ fi
+ if [ -n "$u" ]; then
+  case "$u" in *[!A-Za-z0-9._-]*) exit 2;; esac
+  [ "${#u}" -ge 3 ] && [ "${#u}" -le 32 ] || exit 2
+  [ "$u" != root ] || exit 2
+ fi
+ if [ -n "$h" ]; then
+  case "$h" in '$1$'*|'$5$'*|'$6$'*) ;; *) exit 2;; esac
+  case "$h" in *[!A-Za-z0-9./\$=,-]*) exit 2;; esac
+  [ "${#h}" -ge 20 ] && [ "${#h}" -le 200 ] || exit 2
+ fi
+ sec=""
+ if [ -n "$u$h" ]; then
+  sec="$(uci -q show rpcd | sed -n "s/^rpcd\.\([^.=]*\)\.wiflow='1'$/\1/p" | head -n1)"
+  [ -n "$sec" ] || sec="$(uci -q show rpcd | sed -n "s/^rpcd\.\([^.=]*\)\.username='wiflow'$/\1/p" | head -n1)"
+  [ -n "$sec" ] || exit 2
+  # the name must not belong to another login
+  if [ -n "$u" ]; then
+   for o in $(uci -q show rpcd | sed -n "s/^rpcd\.\([^.=]*\)\.username='$u'$/\1/p"); do
+    [ "$o" = "$sec" ] || exit 2
+   done
+  fi
+ fi
+ c=0
+ if [ -n "$n" ]; then
+  for s in $(uci -q show wireless | sed -n "s/^wireless\.\([^.=]*\)\.mode='ap'$/\1/p"); do
+   uci -q set "wireless.$s.ssid=$n" && c=$((c+1))
+  done
+  [ "$c" -gt 0 ] || exit 2
+  uci -q commit wireless || exit 2
+ fi
+ if [ -n "$sec" ]; then
+  uci -q set "rpcd.$sec.wiflow=1"
+  [ -z "$u" ] || uci -q set "rpcd.$sec.username=$u"
+  [ -z "$h" ] || uci -q set "rpcd.$sec.password=$h"
+  uci -q commit rpcd || exit 2
+ fi
+ [ "$c" -eq 0 ] || echo wifi
  ;;
 *) exit 2 ;;
 esac

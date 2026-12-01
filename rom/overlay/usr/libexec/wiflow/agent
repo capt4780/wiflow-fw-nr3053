@@ -352,6 +352,26 @@ function run_command(cmd, online) {
 		result(id, action, ok ? 'success' : 'failed', ok ? 'The diagnostics report was sent' : 'The diagnostics report could not be sent');
 		break;
 	}
+	case 'device_setup': {
+		// Guest WiFi name, web login name and password from the app's Device setup, applied once.
+		const pl = cmd.payload ?? {};
+		const keep = {};
+		for (let k in [ 'ssid', 'username', 'password_hash' ])
+			if (type(pl[k]) == 'string' && pl[k] != '')
+				keep[k] = pl[k];
+		writefile(`${W.RUN}/device-setup.json`, sprintf('%J', keep));
+		W.run('chmod 600 ' + `${W.RUN}/device-setup.json`);
+		const r = W.run(`/usr/lib/wiflow/portal-hb device-setup ${W.RUN}/device-setup.json`);
+		W.run(`rm -f ${W.RUN}/device-setup.json`);
+		const ok = r.code == 0;
+		if (ok && match(r.out ?? '', /wifi/)) {
+			W.disrupt_mark();
+			W.run('(sleep 2; reload_config) </dev/null >/dev/null 2>&1 &');
+		}
+		result(id, action, ok ? 'success' : 'failed', ok ? 'Device settings changed' : 'The device settings are not valid');
+		W.kick_agent();
+		break;
+	}
 	case 'guest_ssid': {
 		// New name of the guest WiFi (set in WordPress); the radios restart for a few seconds.
 		writefile(`${W.RUN}/guest-ssid.json`, sprintf('%J', cmd.payload ?? {}));

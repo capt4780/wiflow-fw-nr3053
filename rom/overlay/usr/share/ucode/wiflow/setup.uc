@@ -160,7 +160,8 @@ export function clip_text(v, n) {
 
 export function device_id() {
 	const s = trim(readfile(`${ROOT}/device-id`) ?? '');
-	return match(s, /^WIFDID-NR3053-[0-9]{6}$/) ? s : null;
+	// WIFDID + the last 6 hex digits of the MAC; routers flashed before 3.7 keep WIFDID-NR3053-123456
+	return match(s, /^(WIFDID[0-9A-F]{6}|WIFDID-NR3053-[0-9]{6})$/) ? s : null;
 };
 
 function lan_mac() {
@@ -172,30 +173,29 @@ function lan_mac() {
 	return '';
 };
 
-// The 6 digits come from the factory MAC, so the code printed for this
-// router stays the same after a factory reset or a reinstall.
+// WIFDID + the last 6 hex digits of the MAC (WIFDID112233): the code is fixed by the hardware,
+// so it stays the same after a factory reset or a reinstall.
 export function ensure_device_id() {
 	let id = device_id();
 	if (id)
 		return id;
 
-	let seed = '';
+	let mac = '';
 	for (let dev in [ 'eth0', 'br-lan', 'lan1', 'wan' ]) {
-		seed = trim(readfile(`/sys/class/net/${dev}/address`) ?? '');
-		if (length(seed) && seed != '00:00:00:00:00:00')
+		mac = trim(readfile(`/sys/class/net/${dev}/address`) ?? '');
+		if (length(mac) && mac != '00:00:00:00:00:00')
 			break;
 	}
-	let n = 0;
-	if (length(seed)) {
-		const h = split(sh(`printf %s ${q('wiflow-nr3053:' + seed)} | sha256sum`), ' ')[0];
-		n = int(hex(substr(h, 0, 8)));
-	}
-	if (!n) {
-		const r = readfile('/dev/urandom', 4) ?? '';
+	const hx = uc(replace(mac, /[^0-9A-Fa-f]/g, ''));
+	if (length(hx) >= 6)
+		id = 'WIFDID' + substr(hx, -6);
+	else {
+		const r = readfile('/dev/urandom', 3) ?? '';
+		let n = 0;
 		for (let i = 0; i < length(r); i++)
 			n = n * 256 + ord(r, i);
+		id = sprintf('WIFDID%06X', n % 16777216);
 	}
-	id = sprintf('WIFDID-NR3053-%06d', 100000 + n % 900000);
 	mkdir(ROOT, 0700);
 	writefile(`${ROOT}/device-id`, id + '\n');
 	run(`chmod 600 ${ROOT}/device-id`);
@@ -353,7 +353,7 @@ export function status() {
 	const st = st_get('stats', {});
 	return {
 		device: {
-			id: device_id(), model: MODEL, os: os_version(), agent: VERSION, uptime: uptime(), mac: lan_mac()
+			id: device_id(), model: MODEL, model_name: 'NR3053', os: os_version(), agent: VERSION, uptime: uptime(), mac: lan_mac()
 		},
 		internet: { online: online, latency: st_get('latency', -1) },
 		wp: {

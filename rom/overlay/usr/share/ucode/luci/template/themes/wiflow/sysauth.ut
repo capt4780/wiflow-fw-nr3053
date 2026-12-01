@@ -50,37 +50,19 @@
 	</div>
 	<div class="w-gc">
 	<img src="{{ media }}/wiflow-mark.webp" alt="Wiflow">
-	{% if (!gate_ok): %}
-	<div class="w-tt" data-title="Security code"><h1>{{ T('Security code') }}</h1><p>{{ T('Enter the device code to continue') }}</p></div>
-	<form class="w-f" method="post" autocomplete="off">
-		<div class="w-fld">
-			<label for="wf_gate_code">{{ T('Security code') }}</label>
-			<div class="w-in w-cd"><input name="wf_gate_code" id="wf_gate_code" type="text" autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text"></div>
-		</div>
-		{% if (gate_try?.error == 'locked'): %}
-		<p class="w-err">{{ sprintf(T('Too many wrong codes. Try again in %d seconds.'), gate_try.wait) }}</p>
-		{% elif (gate_try?.error == 'invalid'): %}
-		<p class="w-err">{{ sprintf(T('Wrong security code. %d attempts left.'), gate_try.left) }}</p>
-		{% endif %}
-		<button class="w-btn w-p w-full" type="submit" data-busy="{{ entityencode(T('Checking…'), true) }}">{{ T('Continue') }}</button>
-	</form>
-	{% else %}
-	<div class="w-tt" data-title="Sign in"><h1>{{ T('Sign in') }}</h1><p>{{ T('Wiflow router administration') }}</p></div>
+	<div class="w-tt" data-title="Sign in"><h1>{{ T('Sign in') }}</h1></div>
 	<form class="w-f" method="post">
 		<div class="w-fld">
-			<label for="luci_username">{{ T('Username') }}</label>
-			<div class="w-in"><input name="luci_username" id="luci_username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" value="{{ entityencode(login_user, true) }}"></div>
+			<div class="w-in"><input name="luci_username" id="luci_username" type="text" placeholder="{{ T('Username') }}" aria-label="{{ T('Username') }}" autocomplete="username" autocapitalize="none" spellcheck="false" value="{{ entityencode(login_user, true) }}"></div>
 		</div>
 		<div class="w-fld">
-			<label for="luci_password">{{ T('Password') }}</label>
-			<div class="w-in"><input name="luci_password" id="luci_password" type="password" autocomplete="current-password"></div>
+			<div class="w-in"><input name="luci_password" id="luci_password" type="password" placeholder="{{ T('Password') }}" aria-label="{{ T('Password') }}" autocomplete="current-password"></div>
 		</div>
 		{% if (fuser && gate_passed(http)): %}
 		<p class="w-err">{{ T('Invalid username and/or password! Please try again.') }}</p>
 		{% endif %}
 		<button class="w-btn w-p w-full" type="submit" data-busy="{{ entityencode(T('Signing in…'), true) }}">{{ T('Sign in') }}</button>
 	</form>
-	{% endif %}
 	</div>
 </div>
 

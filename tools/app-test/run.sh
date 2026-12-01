@@ -31,8 +31,8 @@ $B start >/dev/null || exit 1
 U(){ LD_LIBRARY_PATH=${PFX:-/opt/pfx}/lib ${PFX:-/opt/pfx}/bin/uci -q "$@"; }
 
 $B x /usr/libexec/wiflow/provision boot
-expect "install: device id" "$(cat /etc/wiflow/device-id)" '^WIFDID-NR3053-[0-9]{6}$'
-expect "install: gate code added" "$(U get wiflow_gate.main.code)" "WIFDIDNR3053 $(cut -c15-20 /etc/wiflow/device-id)"
+expect "install: device id" "$(cat /etc/wiflow/device-id)" '^(WIFDID[0-9A-F]{6}|WIFDID-NR3053-[0-9]{6})$'
+expect "install: gate code added" "$(U get wiflow_gate.main.code)" "WIFDIDNR3053 $(sed 's/.*\(......\)$/\1/' /etc/wiflow/device-id)"
 expect "install: guest network created (10.10.10.1, DHCP, firewall zone, portal web server)" "$(U get network.wiflow_guest.ipaddr)|$(U get network.wiflow_guest_dev.name)|$(U get dhcp.wiflow_guest.interface)|$(U get firewall.wiflow_guest.name)|$(U get firewall.wiflow_guest_portal.dest_port)|$(U get uhttpd.wiflow_portal.home)" '^10\.10\.10\.1\|br-wiflow\|wiflow_guest\|wiflow_guest\|2080\|/www-wiflow-portal$'
 cp -r /etc/config /tmp/cfg.before
 $B x /usr/libexec/wiflow/provision boot

@@ -192,7 +192,7 @@ need = ["/etc/uci-defaults/98-wiflow-base", "/etc/init.d/wiflow-captive", "/etc/
         "/www/luci-static/wiflow/wiflow.css", "/www/luci-static/wiflow/cascade.css",
         "/www/luci-static/wiflow/wiflow-logo.png", "/www/luci-static/wiflow/favicon.png", "/www/favicon.ico", "/etc/wiflow_release", "/www/luci-static/wiflow/fonts/inter-400.woff2",
         "/www/luci-static/resources/menu-wiflow.js", "/www/luci-static/resources/view/wiflow/sysauth.js",
-        "/www/luci-static/resources/view/wiflow/account.js", "/www/luci-static/resources/view/wiflow/wifi.js", "/www/luci-static/resources/view/wiflow/system.js", "/www/luci-static/resources/wiflow/kit.js",
+        "/www/luci-static/resources/view/wiflow/setup.js", "/www/luci-static/resources/wiflow/kit.js",
         "/etc/init.d/wiflow", "/etc/rc.d/S96wiflow", "/usr/libexec/wiflow/agent", "/usr/libexec/wiflow/job", "/usr/libexec/wiflow/provision",
         "/usr/share/ucode/wiflow/setup.uc", "/usr/share/ucode/wiflow/stats.uc", "/usr/share/rpcd/ucode/wiflow", "/usr/share/rpcd/acl.d/luci-app-wiflow.json",
         "/usr/sbin/uhttpd", "/usr/sbin/dnsmasq", "/sbin/fw4", "/usr/sbin/dropbear",
@@ -220,17 +220,17 @@ checks = {
         and "option username 'root'" in open(F + "/etc/config/rpcd").read(),
     "access gate: module, codes, dispatcher check":
         os.path.isfile(F + "/usr/share/ucode/wiflow/gate.uc")
-        and "WIFDIDNR3053" in open(F + "/etc/config/wiflow_gate").read()
+        and "option enabled '0'" in open(F + "/etc/config/wiflow_gate").read()
         and "wiflow_gate_passed(http)" in open(F + "/usr/share/ucode/luci/dispatcher.uc").read(),
-    "LuCI menu: Overview, WiFi, System only (three pages, no sub-menus)":
+    "LuCI menu: Setup only (one page, no sub-menus)":
         sorted(k for f in glob.glob(F + "/usr/share/luci/menu.d/*.json") for k in json.load(open(f)) if k.count("/") == 1 and k not in ("admin/logout", "admin/ubus", "admin/uci", "admin/menu"))
-        == ["admin/system", "admin/wifi", "admin/wiflow"],
-    "LuCI views: Wiflow App, WiFi, System; the views of dropped pages are gone":
-        all(os.path.exists(F + "/www/luci-static/resources/view/wiflow/%s.js" % v) for v in ("account", "wifi", "system"))
+        == ["admin/wiflow"],
+    "LuCI views: Setup; the views of dropped pages are gone":
+        all(os.path.exists(F + "/www/luci-static/resources/view/wiflow/%s.js" % v) for v in ("setup",))
         and not os.path.exists(F + "/www/luci-static/resources/view/network") and not os.path.exists(F + "/www/luci-static/resources/view/status"),
     "cable first, source WiFi second (wan metric 10, wwan metric 20)":
         "network.wan.metric='10'" in open(F + "/etc/uci-defaults/98-wiflow-base").read()
-        and "'metric', '20'" in open(F + "/www/luci-static/resources/view/wiflow/wifi.js").read(),
+        and "'metric', '20'" in open(F + "/www/luci-static/resources/view/wiflow/setup.js").read(),
     "PPPoE available (pppd, netifd proto, LuCI protocol page)":
         all(os.path.exists(F + x) for x in ["/usr/sbin/pppd", "/lib/netifd/proto/ppp.sh", "/www/luci-static/resources/protocol/ppp.js"]),
     "stability: guest WiFi isolation, stable channels, DNS cache with fallback servers, tiered uplink recovery":
@@ -304,12 +304,12 @@ checks = {
         and "mobile.css" not in open(F + "/usr/share/ucode/luci/template/themes/wiflow/header.ut").read()
         and "#modal_overlay{position:fixed;inset:0" in open(F + "/www/luci-static/wiflow/wiflow.css").read()
         and "body:not(.modal-overlay-active) #modal_overlay" in open(F + "/www/luci-static/wiflow/wiflow.css").read()
-        and "B\u1ea3o tr\u00ec thi\u1ebft b\u1ecb".encode() in open(F + "/usr/lib/lua/luci/i18n/wiflow.vi.lmo", "rb").read()
+        and "B\u1ea3o tr\u00ec".encode() in open(F + "/usr/lib/lua/luci/i18n/wiflow.vi.lmo", "rb").read()
         and "{!" not in "".join(open(F + "/usr/share/ucode/luci/template/themes/wiflow/" + t).read() for t in ("header.ut", "footer.ut", "sysauth.ut"))
         # v1.1.11: the page title sits in the middle of the phone top bar, language on the right; Sign out is one button at the end of System (not in the bar or the sidebar)
         and 'class="w-tt"' in open(F + "/usr/share/ucode/luci/template/themes/wiflow/header.ut").read()
         and "/logout" not in open(F + "/usr/share/ucode/luci/template/themes/wiflow/header.ut").read()
-        and "admin/logout" in open(F + "/www/luci-static/resources/view/wiflow/system.js").read()
+        and "admin/logout" in open(F + "/www/luci-static/resources/view/wiflow/setup.js").read()
         # v1.1.12: large radius, pill buttons
         and ".w-btn,.w-in,.w-sg" in open(F + "/www/luci-static/wiflow/wiflow.css").read()
         and "border-radius:999px" in open(F + "/www/luci-static/wiflow/wiflow.css").read(),

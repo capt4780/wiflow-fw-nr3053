@@ -26,17 +26,15 @@ Wiflow App (liên kết WordPress, tình trạng router) nằm sẵn trong firmw
 | | |
 |---|---|
 | Địa chỉ router | `http://10.0.0.1`, máy nối LAN hoặc WiFi nhận IP `10.0.0.x` |
-| Mã truy cập (Gate) | `WIFDIDNR3053`, nhập trước khi đăng nhập; hiệu lực 12 giờ trên trình duyệt đó |
-| Đăng nhập LuCI | `wiflow` / `wiflow` (quản trị hằng ngày) hoặc `root` / `1234` (truy cập chuyên sâu); cả hai đều toàn quyền |
+| Đăng nhập | `wiflow` / `wiflow`; đổi tên đăng nhập và mật khẩu trong Wiflow App trên WordPress |
 | WiFi | `Wiflow` trên cả 2.4G và 5G, mở, không mật khẩu |
-| SSH | `root@10.0.0.1`, mật khẩu `1234` |
 
-- Internet nguồn: cắm cáp vào cổng **WAN** (DHCP), hoặc cài ở LuCI → **Network → Interfaces**.
-- Liên kết tài khoản Wiflow: mở **Tổng quan** ở đầu menu LuCI (xem docs/HUONG-DAN-WIFLOW-APP.md).
+- Internet nguồn: cắm cáp vào cổng **WAN** (DHCP), hoặc bấm **WiFi nguồn** trên trang Thiết lập.
+- Liên kết tài khoản Wiflow: mở trang **Thiết lập** (khối xanh, ô Liên kết) (xem docs/HUONG-DAN-WIFLOW-APP.md).
 
 ## Reset
 
-Giữ nút **Reset** khoảng 10 giây khi router đang chạy. Router về mặc định của Wiflow OS: `10.0.0.1`, Gate `WIFDIDNR3053`, `wiflow` / `wiflow` và `root` / `1234`, WiFi `Wiflow` (cả hai băng tần).
+Giữ nút **Reset** khoảng 10 giây khi router đang chạy. Router về mặc định của Wiflow OS: `10.0.0.1`, `wiflow` / `wiflow`, WiFi `Wiflow` (cả hai băng tần).
 
 ## Quay về v2.3.6 / cứu router
 
@@ -54,8 +52,7 @@ Giữ nút **Reset** khoảng 10 giây khi router đang chạy. Router về mặ
 | | |
 |---|---|
 | Nền | ImmortalWrt v2.3.6 (quytttb/immortalwrt-mt798x-rebase `495af17`), kernel 6.12.94, driver WiFi MediaTek mt_wifi 7.6.7.3 |
-| Giữ | Mạng lõi, tường lửa nftables, DHCP/DNS, driver và công cụ WiFi MediaTek, curl/HTTPS, LuCI tiếng Anh gốc OpenWrt rút gọn (Tổng quan, WiFi, Hệ thống), SSH, apk |
-| Giao diện | Theme LuCI Wiflow, theme duy nhất, không đổi được; một logo Wiflow đầy đủ duy nhất (trang Gate, đăng nhập, sidebar, favicon); sidebar nền trắng |
-| Gate | Nhập sai 5 lần thì địa chỉ đó bị khóa 60 giây. Router chỉ kiểm tra tài khoản sau khi qua Gate |
+| Giữ | Mạng lõi, tường lửa nftables, DHCP/DNS, driver và công cụ WiFi MediaTek, curl/HTTPS, LuCI tiếng Anh gốc OpenWrt rút gọn (một trang Thiết lập), SSH, apk |
+| Giao diện | Theme LuCI Wiflow, theme duy nhất, không đổi được; một logo Wiflow đầy đủ duy nhất (đăng nhập, sidebar, favicon); sidebar nền trắng |
 | Đã bỏ | PPPoE, Tailscale, WireGuard, chặn quảng cáo, DDNS, UPnP, TurboACC, EQoS, IPv6 (DHCPv6/RA), zram, iptables cũ, htop/nano/tcpdump, theme Aurora/Bootstrap, mọi gói dịch (chỉ tiếng Anh) |
 | Tăng tốc phần cứng | HNAT tắt, để mọi gói tin đi qua tường lửa |
