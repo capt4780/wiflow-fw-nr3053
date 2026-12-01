@@ -6,7 +6,7 @@ export function connect() {
 	return {
 		call: function(obj, method, args) {
 			if (obj == 'session' && method == 'login') {
-				let ok = (args.username == 'wiflow' && args.password == 'wiflow') || (args.username == 'root' && args.password == '1234');
+				let ok = (args.username == 'wiflow' && args.password == 'wiflow') || (args.username == 'root' && args.password == 'nr3053');
 				return ok ? { ubus_rpc_session: SID, timeout: 300, expires: 300, acls: {}, data: { username: args.username } } : null;
 			}
 			if (obj == 'session' && method == 'get') return args?.ubus_rpc_session == SID ? { values: { token: 'tok123', username: 'wiflow' } } : null;
